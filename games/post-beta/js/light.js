@@ -33,7 +33,7 @@ const Lite = {
   },
   /* moving lights, by slot: 0 lantern, 1 key light, 2 and 3 flashes */
   slot(scene, i, x, y, z, r, c, k) { const u = scene.userData; u.dyn = u.dyn || [0, 1, 2, 3].map(() => ({ p: new T3.Vector4(0, -99, 0, 1), c: new T3.Color(0, 0, 0), k: 0 })); const d = u.dyn[i]; d.p.set(x, y, z, r); if (c) d.c.copy(lin(c)); d.k = k; return d; },
-  flash(scene, x, y, z, c = '#fff2b0', r = 6, k = 3, ms = 320) { if (Bot) return; const u = scene.userData; u.nf = u.nf === 2 ? 3 : 2; const d = Lite.slot(scene, u.nf, x, y, z, r, c, k); d.fade = ms / 1000; d.k0 = k; d.t = 0; },
+  flash(scene, x, y, z, c = '#fff2b0', r = 6, k = 3, ms = 320) { if (Bot) return; if (Opt.soft) { k *= .4; ms *= 1.6; } const u = scene.userData; u.nf = u.nf === 2 ? 3 : 2; const d = Lite.slot(scene, u.nf, x, y, z, r, c, k); d.fade = ms / 1000; d.k0 = k; d.t = 0; },
   step(scene, dt) { for (const d of scene.userData.dyn || []) if (d.fade) { d.t += dt; const q = d.t / d.fade; d.k = q >= 1 ? 0 : d.k0 * (1 - q) * (1 - q); if (q >= 1) d.fade = 0; } },
   /* hand everything to the painter just before a picture is drawn */
   use(u) { FXU.uLit.value = u && u.lit || blackPx; if (u && u.lit) FXU.uLitG.value.copy(u.litG); else FXU.uLitG.value.set(0, 0, 0, 0); const t = FXU.uT.value; FXU.uFlk.value = 1 + .045 * Math.sin(t * 7.3) + .03 * Math.sin(t * 17.1) + .02 * Math.sin(t * 29.7); if (u && u.lampK != null) FXU.uFlk.value *= u.lampK; for (let i = 0; i < 4; i++) { const d = u && u.dyn && u.dyn[i]; if (d && d.k > .001) { FXU.uDP.value[i].copy(d.p); FXU.uDC.value[i].copy(d.c).multiplyScalar(d.k); } else { FXU.uDP.value[i].set(0, -99, 0, 1); FXU.uDC.value[i].setRGB(0, 0, 0); } } FXU.uDim.value = u && u.th && u.th.dim || 1; if (!u) FXU.uGob.value.z = 0; }
@@ -54,4 +54,4 @@ const MOOD = {
   tube: ['room', { amb: ['#8a84a0', '#3c2c1c', .56], sun: ['#ffc880', .3], lo: .6 }], roof: ['night', { amb: ['#5668d0', '#282450', .92], sun: ['#ffb890', .24], gob: 0, dim: .5 }], lamp: ['night', { amb: ['#8078d8', '#5a4488', .8], sun: ['#ffb0a8', .3], gob: 0, dim: .8, lan: .35, chk: ['#c9bce8', '#a898d0'], side: '#7a68a8', sky: '#3a3478', liq: ['#3a3a86', '#a886c8', 2] }], void: ['night', { amb: ['#7c78c8', '#3c3464', .84], sun: ['#fff0d8', .22], gob: 0, dim: .8, lan: .4, chk: ['#d6cad6', '#bfb0c4'], side: '#8a7a98' }]
 };
 /* the finished picture, darker at the edges and richer in the middle */
-const GRADE = { vig: .56, sat: 1.04, ex: [.78, .94, 1.24] };
+const GRADE = { vig: .56, sat: 1.04, ex: [.7, .82, .94, 1.08, 1.24] }; // brightness: darkest to brightest, Normal in the middle

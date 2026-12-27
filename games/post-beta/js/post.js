@@ -26,7 +26,7 @@ function stampOf(id, v, ink = [194, 31, 46]) {
 }
 
 /* Settings are rows on a form: circle one. Shared by the title and the bag. */
-const SETTINGS = [['music', 'Music', ['Off', 'Soft', 'Full']], ['sfx', 'Sounds', ['Off', 'Soft', 'Full']], ['timing', 'Timed hits', ['Relaxed', 'Normal', 'Strict']], ['text', 'Text speed', ['Slow', 'Normal', 'Instant']], ['zoom', 'Camera', ['Far', 'Normal', 'Close']], ['bright', 'Brightness', ['Darker', 'Normal', 'Brighter']], ['wx', 'Weather', ['Off', 'Gentle', 'Full']], ['pic', 'Picture', ['Quick', 'Medium', 'High', '4K Ultra', 'Auto']], ['dyn', 'Resolution follows speed', ['Off', 'On']], ['ask', 'Ask for a picture level at start', ['No', 'Yes']], ['plush', 'Cast (the whistle, H)', ['Original', 'Plush']]];
+const SETTINGS = [['music', 'Music', ['Off', 'Soft', 'Full']], ['sfx', 'Sounds', ['Off', 'Soft', 'Full']], ['timing', 'Timed hits', ['Relaxed', 'Normal', 'Strict']], ['text', 'Text speed', ['Slow', 'Normal', 'Instant']], ['zoom', 'Camera', ['Far', 'Normal', 'Close']], ['bright', 'Brightness', ['Darkest', 'Darker', 'Normal', 'Brighter', 'Brightest']], ['wx', 'Weather', ['Off', 'Gentle', 'Full']], ['soft', 'Flashes and lightning', ['Full', 'Soft']], ['pic', 'Picture', ['Quick', 'Medium', 'High', '4K Ultra', 'Auto']], ['dyn', 'Resolution follows speed', ['Off', 'On']], ['ask', 'Ask for a picture level at start', ['No', 'Yes']], ['plush', 'Cast (the whistle, H)', ['Original', 'Plush']]];
 // The View key on a phone steps the camera without a trip to the settings.
 addEventListener('phone:view', () => { Opt.zoom = Opt.zoom < 1 ? 1 : Opt.zoom > 1 ? .8 : 1.2; saveOpt(); Cam.fit(); });
 function settingRows(into) {

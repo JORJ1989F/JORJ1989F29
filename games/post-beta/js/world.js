@@ -127,7 +127,7 @@ W.cell = (x, z) => { const i = W.g.at(x, z); return i < 0 ? -99 : W.g.K[i] === 2
 const junk = R => R.traverse(o => { const u = o.userData; if (u.lit) { u.lit.dispose(); u.lit = null; } if (u.own) { o.geometry.dispose(); if (o.material !== MatGrass && o.material !== MatL) o.material.dispose(); } if (u.map) u.map.dispose(); if (u.inst) o.dispose(); if (u.geo) o.geometry.dispose(); if (u.wisp) o.material.dispose(); });
 W.build = (lv, ri) => {
   if (W.root) { W.scene.remove(W.root); junk(W.root); } W.fly = 0; W.scene.userData.lampK = 1;
-  const room = lv.rooms[ri], th = W.th = { ...TH[room.th], ...(room.look || {}) }, seed = lv.n * 31 + ri * 7 + (room.seed || 0), r = rng(seed * 101 + 5), root = W.root = new T3.Group();
+  const room = lv.rooms[ri], th = W.th = { ...TH[room.th], ...(room.look || {}), ...(typeof LIGHT !== 'undefined' ? LIGHT.of(lv.n, ri) : {}) }, seed = lv.n * 31 + ri * 7 + (room.seed || 0), r = rng(seed * 101 + 5), root = W.root = new T3.Group();
   W.room = room; W.lv = lv; W.ri = ri; W.pads = parsePads(room.pads); const g = W.g = gridOf(W.pads, th, seed); W.ents = []; W.cols = []; W.wires = null;
   const segs = g.links.map(l => [[l.p.cx, l.p.cz], [l.q.cx, l.q.cz]]); if (!segs.length) segs.push([[W.pads[0].cx - 1, W.pads[0].cz], [W.pads[0].cx + 1, W.pads[0].cz]]);
   const liqY = room.liq != null ? room.liq : th.sur === 'land' ? WATER : th.sur === 'room' ? -2.6 : -4; rollLand(g, liqY, seed);

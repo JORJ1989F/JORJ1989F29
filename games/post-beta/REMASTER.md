@@ -12,7 +12,8 @@ Each upgrade is pushed live as it is made. The counts below are kept current.
 | 2. Graphics choice before loading: Quick, Medium, High, 4K Ultra, Auto | yes |
 | 3. Original cast by default, with a whistle that swaps in the plush cast and a felt world | yes |
 | 4. Plush picture sets | 32 made, no more planned |
-| 5. Lighting and menus | dropped on Dec 27 at Jack's request |
+| 5. Lighting | shared light setup done Dec 27; per-level tuning stopped there at Jack's request ("lighting is good enough") |
+| 6. Menus | dropped on Dec 27 at Jack's request |
 
 ## The cast whistle
 
@@ -147,3 +148,15 @@ Each plush set is a stuffed-animal counterpart of a person in the original, show
 | Juniper, Night Garden (`juniper-moss-3`) | plush rabbit | not made |
 
 32 of 58 picture sets made. The other 26 people have no plush counterpart and look the same either way.
+
+## Lighting (Dec 27)
+
+Shared changes, in every level:
+
+- **Bounce:** shadows now pick up a little colour from the ground they sit on (grass, sand, stone).
+- **Smooth exposure:** each place can set its own exposure, and the picture eases between places instead of jumping.
+- **Sun direction:** each place can turn its sun and set how low it hangs. The hooks are in `js/lightplan.js`; no level uses them yet, because the per-level pass stopped here.
+- **Brightness:** Settings, Brightness now has five steps (Darkest to Brightest). An older three-step choice moves to the matching step.
+- **Flashes and lightning:** a new setting, Soft, dims hit flashes and turns lightning into one gentle glow.
+
+Farm Beta's lighting is unchanged.

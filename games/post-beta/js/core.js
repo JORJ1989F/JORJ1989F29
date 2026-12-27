@@ -28,12 +28,12 @@ function stepTweens(dt) {
    The Beta keeps its own saves, so it never overwrites the original's. On first start it copies the original's progress in, and leaves that save as it is. */
 const KEY = 'post-beta-1', SETKEY = 'post-beta-set', BETA = '0.9';
 try { for (const [a, b] of [['post-game-1', KEY], ['post-game-set', SETKEY], ['seventh-chime-1', KEY], ['seventh-chime-set', SETKEY]]) { const v = localStorage.getItem(a); if (v && !localStorage.getItem(b)) localStorage.setItem(b, v); } } catch (e) { }
-const Opt = { music: 1, sfx: 1, timing: 1, text: 1, zoom: 1, pic: 4, bright: 1, wx: 2, dyn: 1, ask: 1, plush: 0 };
-const OPTVALS = { zoom: [.8, 1, 1.2], pic: [0, 1, 2, 3, 4], dyn: [0, 1], ask: [0, 1], plush: [0, 1] };
+const Opt = { music: 1, sfx: 1, timing: 1, text: 1, zoom: 1, pic: 4, bright: 2, wx: 2, soft: 0, dyn: 1, ask: 1, plush: 0, bv: 1 };
+const OPTVALS = { zoom: [.8, 1, 1.2], pic: [0, 1, 2, 3, 4], dyn: [0, 1], ask: [0, 1], plush: [0, 1], bright: [0, 1, 2, 3, 4], soft: [0, 1], bv: [1] };
 /* Beta picture levels (Quick, Medium, High, 4K Ultra) on top of the original's detail levels 1 to 3. Level 0, the original's emergency level, is only ever reached by Auto on a struggling device. */
 const LVL = t => [1, 2, 3, 3][t];
 const tier = () => Opt.pic === 4 ? clamp(Post.lvl - 1, 0, 2) : Opt.pic;
-{ const O0 = { ...Opt }; try { Object.assign(Opt, JSON.parse(localStorage.getItem(SETKEY) || '{}')); } catch (e) { } for (const k in O0) if (!(OPTVALS[k] || [0, 1, 2]).includes(Opt[k])) Opt[k] = O0[k]; }
+{ const O0 = { ...Opt }; try { const q = JSON.parse(localStorage.getItem(SETKEY) || '{}') || {}; if (q.bright != null && q.bv == null) q.bright = [1, 2, 3][q.bright]; Object.assign(Opt, q); } catch (e) { } /* Beta lighting: brightness went from three steps to five, so an older choice moves to the matching step */ for (const k in O0) if (!(OPTVALS[k] || [0, 1, 2]).includes(Opt[k])) Opt[k] = O0[k]; }
 /* Beta: the level picked on the chooser before loading wins, and the chooser keeps its own copy */
 if (window.BETA_PICK != null) Opt.pic = window.BETA_PICK; if (window.BetaGfx) Opt.ask = BetaGfx.get().ask ? 1 : 0; // a damaged setting falls back to its usual value
 const saveOpt = () => { try { localStorage.setItem(SETKEY, JSON.stringify(Opt)); } catch (e) { } };
