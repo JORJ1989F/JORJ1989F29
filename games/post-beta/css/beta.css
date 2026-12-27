@@ -1,0 +1,31 @@
+/* Post Beta 0.9. Produced by Jack Orville Rose Jr. */
+#title h1 .beta{display:inline-block;font-style:normal;font-size:.26em;letter-spacing:.06em;vertical-align:.9em;margin-left:.25em;padding:.18em .5em .14em;background:#f6b720;color:#15211e;border:3px solid #15211e;border-radius:6px;transform:rotate(-6deg);text-shadow:none;box-shadow:0 4px 0 rgba(8,18,15,.35)}
+
+/* the graphics chooser: a post-office form over the title, in the game's own letters and colours */
+#gfxpick{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));background:radial-gradient(120% 90% at 30% 20%,#2c6b5d 0,#173c37 55%,#0e2321 100%);font-family:var(--body,Cabin),sans-serif;color:#15211e;user-select:none;-webkit-user-select:none}
+#gfxpick.hide{display:none}
+#gfxpick .card{background:#fbf6ea;border:4px solid #15211e;border-radius:10px;box-shadow:0 10px 0 #0b1715,0 18px 40px rgba(0,0,0,.45);width:min(760px,100%);max-height:100%;overflow:auto;padding:clamp(16px,3vw,30px);position:relative;background-image:repeating-linear-gradient(0deg,transparent 0 31px,rgba(23,89,90,.08) 31px 32px)}
+#gfxpick .card::before{content:'';position:absolute;top:14px;right:16px;width:68px;height:80px;border:3px dashed #c4622d;border-radius:4px;transform:rotate(4deg);opacity:.55}
+#gfxpick h2{font:400 clamp(26px,4.2vw,40px)/1.05 'Hammersmith One',var(--sign,serif);margin:0 90px 12px 0}
+#gfxpick .why{background:#f6b720;border:2px solid #15211e;border-radius:6px;padding:8px 12px;margin:0 0 12px;font-size:16px}
+#gfxpick .rows{display:flex;flex-direction:column;gap:8px}
+#gfxpick .lv{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(120px,170px) 1fr;grid-template-areas:'n d' 'n s';column-gap:16px;padding:12px 14px;border:3px solid #15211e;border-radius:8px;background:#fff;cursor:pointer;min-height:56px;transition:transform .08s,background .08s}
+#gfxpick .lv b{grid-area:n;font:400 24px/1.1 'Hammersmith One',serif;align-self:center;display:flex;flex-direction:column;gap:4px}
+#gfxpick .lv b em{font:700 12px/1 Cabin,sans-serif;font-style:normal;letter-spacing:.08em;text-transform:uppercase;background:#17595a;color:#fff;padding:4px 7px;border-radius:4px;align-self:flex-start;transform:rotate(-3deg)}
+#gfxpick .lv span{grid-area:d;font-size:16px;line-height:1.35}
+#gfxpick .lv small{grid-area:s;font-size:14px;opacity:.7;margin-top:2px}
+#gfxpick .lv.at{background:#17595a;color:#fff;transform:translateX(6px);box-shadow:-6px 0 0 #f6b720}
+#gfxpick .lv.at b em{background:#f6b720;color:#15211e}
+#gfxpick .lv[aria-disabled=true]{opacity:.45;cursor:default;background:repeating-linear-gradient(135deg,#fff 0 10px,#efe9db 10px 20px)}
+#gfxpick .dl{font-size:15px;margin:14px 0 6px;opacity:.85}
+#gfxpick .foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+#gfxpick .stay{all:unset;display:flex;align-items:center;gap:10px;cursor:pointer;font-size:16px;min-height:44px;padding:0 4px}
+#gfxpick .stay i{width:24px;height:24px;border:3px solid #15211e;border-radius:4px;background:#fff;display:grid;place-items:center}
+#gfxpick .stay[aria-pressed=true] i::after{content:'';width:12px;height:7px;border:solid #c4622d;border-width:0 0 4px 4px;transform:translateY(-2px) rotate(-45deg)}
+#gfxpick .stay:focus-visible,#gfxpick .lv:focus-visible{outline:4px solid #f6b720;outline-offset:2px}
+#gfxpick .foot small{font-size:14px;opacity:.7}
+#gfxpick .going .lv:not(.at){opacity:.35}
+#gfxpick .bar{display:block;height:14px;border:3px solid #15211e;border-radius:7px;background:#fff;margin-bottom:6px;overflow:hidden}
+#gfxpick .bar i{display:block;height:100%;background:#c4622d;transition:width .15s}
+@media (max-width:560px){#gfxpick .lv{grid-template-columns:1fr;grid-template-areas:'n' 'd' 's'}#gfxpick h2{margin-right:70px}#gfxpick .card::before{width:48px;height:58px}}
+@media (prefers-reduced-motion:reduce){#gfxpick .lv{transition:none}#gfxpick .lv.at{transform:none}}
