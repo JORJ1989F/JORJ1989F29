@@ -11,8 +11,7 @@ const W = 1280, H = 720, STEP = 1 / 60, TAU = Math.PI * 2;
 /* ----- play-area zoom (V key, or ZOOM on the phone controller) ----- */
 const ZOOMS = [1, 1.25, 1.5, 1.75, 2];
 let userZoom = 1;
-try { const z = +localStorage.getItem('stuffing-zoom'); if (ZOOMS.indexOf(z) >= 0) userZoom = z; } catch (e) { }
-function cycleZoom() { userZoom = ZOOMS[(ZOOMS.indexOf(userZoom) + 1) % ZOOMS.length]; try { localStorage.setItem('stuffing-zoom', String(userZoom)); } catch (e) { } }
+function cycleZoom() { const S = G.save.data.settings; userZoom = S.camDist = ZOOMS[(ZOOMS.indexOf(userZoom) + 1) % ZOOMS.length]; Save.write(); }
 window.addEventListener('keydown', e => { if (e.code === 'KeyV' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) cycleZoom(); });
 // The realistic 3D stage lives in js/r3. D3() answers it when it is loaded and wanted, otherwise everything is drawn the classic way.
 const D3 = () => { const s = window.SS3D; return s && s.ok && s.ready && G.save && G.save.data.settings.graphics !== 'classic' ? s : null; };
@@ -298,7 +297,7 @@ const DEFAULT_KEYS = { up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'], lef
 function defaultSave() {
   return {
     v: 1,
-    settings: { master: .8, music: .55, sfx: .8, mute: false, shake: true, silly: false, rumble: true, haptics: true, touchSize: 1, touchAlpha: .6, autoAttack: false, textSize: 1, colorblind: false, quality: 'auto', graphics: 'real', res: 'auto', subtitles: true, holdToggle: false, diff: 1, ff: false, opponents: 3, keys: null, ...Object.fromEntries((window.SSAudio ? window.SSAudio.SETTINGS : []).filter(q => !/^(mute|master|music|sfx)$/.test(q.k)).map(q => [q.k, q.def])) },
+    settings: { master: .8, music: .55, sfx: .8, mute: false, shake: true, silly: false, rumble: true, haptics: true, touchSize: 1, touchAlpha: .6, autoAttack: false, textSize: 1, colorblind: false, quality: 'auto', graphics: 'real', res: 'auto', subtitles: true, holdToggle: false, diff: 1, ff: false, opponents: 3, keys: null, ...(window.SSGfx ? window.SSGfx.DEF : {}), ...Object.fromEntries((window.SSAudio ? window.SSAudio.SETTINGS : []).filter(q => !/^(mute|master|music|sfx)$/.test(q.k)).map(q => [q.k, q.def])) },
     stitches: 0, owned: { hats: ['none'], pals: 1, dances: ['signature'], skins: ['night'] }, equip: { dance: 'signature', skin: 'night' },
     ach: {}, story: { next: 0, losses: 0, done: false, perfect: false, coop: false },
     stats: { matches: 0, wins: 0, kos: 0, hits: 0, haz: 0, throws: 0, dodges: 0, bestWave: 0, slips: 0, playTime: 0 },
@@ -318,7 +317,7 @@ function mergeSave(d, s) {
 }
 const Save = {
   data: null, mem: false,
-  load() { let raw = null; try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { this.mem = true; } let s = null; if (!raw && !this.mem) { try { raw = localStorage.getItem(OLD_KEY); this.copied = !!raw; } catch (e) { } } try { s = raw ? JSON.parse(raw) : null; } catch (e) { s = null; } this.data = mergeSave(defaultSave(), s); if (this.copied) this.write(); },
+  load() { let raw = null; try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { this.mem = true; } let s = null; if (!raw && !this.mem) { try { raw = localStorage.getItem(OLD_KEY); this.copied = !!raw; } catch (e) { } } try { s = raw ? JSON.parse(raw) : null; } catch (e) { s = null; } this.data = mergeSave(defaultSave(), s); { const o = s && s.settings, S = this.data.settings; if (o && o.fur === undefined && window.SSGfx && window.SSGfx.PRESETS[S.quality]) window.SSGfx.preset(S, S.quality); if (o && o.shake === false && o.shakeAmt === undefined) S.shakeAmt = 0; S.shake = true; } if (this.copied) this.write(); },
   write() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(this.data)); } catch (e) { this.mem = true; } },
   reset() { this.data = defaultSave(); this.write(); }
 };
@@ -2696,7 +2695,7 @@ function flat3(x, m, S) {
 }
 function renderMatch3(ctx, m, alpha, s3) {
   const S = G.save.data.settings, silly = S.silly ? .3 : 1, sk = S.shake && m.shakeA > 0; s3.view = VIEW; if (s3.busy > 0) { ctx.fillStyle = '#171a33'; ctx.fillRect(-VIEW.off, 0, VIEW.w, H); return true; }
-  if (!s3.frame(m, alpha, { zoom: userZoom, silly: S.silly, shake: sk, sx: sk ? (R() * 2 - 1) * m.shakeA * silly : 0, sy: sk ? (R() * 2 - 1) * m.shakeA * silly : 0, fx: m.fx, bat: m.plushies.some(p => p.human && p.def.passive === 'nightvision'), flat: x => flat3(x, m, S) })) return false;
+  if (!s3.frame(m, alpha, { zoom: userZoom, silly: S.silly, shake: sk, sx: sk ? (R() * 2 - 1) * m.shakeA * silly * S.shakeAmt : 0, sy: sk ? (R() * 2 - 1) * m.shakeA * silly * S.shakeAmt : 0, fx: m.fx, bat: m.plushies.some(p => p.human && p.def.passive === 'nightvision'), flat: x => flat3(x, m, S) })) return false;
   ctx.clearRect(-VIEW.off - 2, -2, VIEW.w + 4, H + 4); const at = s3.at, t = G.time, soft = 'rgba(16,10,24,.78)';
   for (const z of m.mzones || []) { const [x, y] = at(z.x, z.y, .05); txt(ctx, 'BEEP', x, y, { size: 13 * s3.size(z.x, z.y), noScale: true }); }
   for (const g of m.gadgets) { if (g.life < 3 && Math.floor(g.t * 6) % 2 === 0) continue; const q = s3.size(g.x, g.y), [x, y] = at(g.x, g.y, 0), col = GAD_COL[g.def.kind] || '#fff', near = m.plushies.some(p => p.human && p.alive && hyp(p.x - g.x, p.y - g.y) < 170), w = Math.min(170, g.def.name.length * 6.4 + 18) * q; ctx.fillStyle = 'rgba(12,8,20,.62)'; rrect(ctx, x - w / 2, y + 12 * q, w, 18 * q, 9 * q); ctx.fill(); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x - w / 2 + 9 * q, y + 21 * q, 3.2 * q, 0, TAU); ctx.fill(); txt(ctx, g.def.name, x + 4 * q, y + 21.5 * q, { size: 11.5 * q, noScale: true, stroke: false, weight: 800, col: '#fff6e6' }); if (near) txt(ctx, GAD_TAG[g.def.kind], x, y + 39 * q, { size: 10.5 * q, col, noScale: true, lw: 3, stroke: soft }); }
@@ -2707,8 +2706,8 @@ function renderMatch3(ctx, m, alpha, s3) {
     if (m.bomb && m.bomb.holder === p) { const [bx, by] = at(x0, y0, h - .2); txt(ctx, Math.ceil(m.bomb.t) + '', bx + 32 * q, by, { size: 22 * q, col: m.bomb.t < 3 ? '#ff5a1f' : '#fff', noScale: true }); }
     if (p.ai && p.ai.tele && p.boss && !['charge', 'spin', 'slam', 'lob'].includes(p.ai.tele.kind)) txt(ctx, '!', x, y - 26 * q, { size: 40 * q, col: Math.floor(t * 5) % 2 ? PAL.danger : PAL.warn, noScale: true });
     if (m.state === 'intro' && p.human) { const by = Math.sin(t * 6) * 5; ctx.save(); ctx.translate(x, y - 34 * q + by); ctx.fillStyle = '#ffd35c'; ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 8; ctx.beginPath(); ctx.moveTo(0, 14); ctx.lineTo(-11, 0); ctx.lineTo(11, 0); ctx.closePath(); ctx.fill(); ctx.restore(); txt(ctx, 'YOU', x, y - 46 * q + by, { size: 17 * q, col: '#ffd35c', noScale: true, lw: 4 }); } }
-  for (const q of m.fx.p) if (q.on && q.type === 'txt') { const k = q.t / q.life, [x, y] = at(q.x, q.y + 40, .9); ctx.globalAlpha = 1 - k * k; ctx.font = '900 ' + q.size * s3.size(q.x, q.y) + 'px ' + FONT; ctx.textAlign = 'center'; ctx.fillStyle = q.col; ctx.fillText(q.str, x, y); ctx.globalAlpha = 1; }
-  for (const f of m.fx.texts) { const k = f.t / f.life, pop = f.t < .12 ? Ease.outBack(f.t / .12) : 1, q = s3.size(f.x, f.y), [x, y] = at(f.x, f.y + 46, .92); if (/^\p{Extended_Pictographic}/u.test(f.str)) continue; txt(ctx, f.str, x, y, { size: f.size * pop * q * .92, col: f.col, rot: f.rot, alpha: k > .7 ? 1 - (k - .7) / .3 : 1, noScale: true }); }
+  if (S.hitWords) for (const q of m.fx.p) if (q.on && q.type === 'txt') { const k = q.t / q.life, [x, y] = at(q.x, q.y + 40, .9); ctx.globalAlpha = 1 - k * k; ctx.font = '900 ' + q.size * s3.size(q.x, q.y) + 'px ' + FONT; ctx.textAlign = 'center'; ctx.fillStyle = q.col; ctx.fillText(q.str, x, y); ctx.globalAlpha = 1; }
+  if (S.hitWords) for (const f of m.fx.texts) { const k = f.t / f.life, pop = f.t < .12 ? Ease.outBack(f.t / .12) : 1, q = s3.size(f.x, f.y), [x, y] = at(f.x, f.y + 46, .92); if (/^\p{Extended_Pictographic}/u.test(f.str)) continue; txt(ctx, f.str, x, y, { size: f.size * pop * q * .92, col: f.col, rot: f.rot, alpha: k > .7 ? 1 - (k - .7) / .3 : 1, noScale: true }); }
   if (m.mouse && m.mouse.sp) { const v = s3.at((m.mouse.sp[0] * 100) + 640, (m.mouse.sp[2] * 100) + 372, m.mouse.sp[1]), q = s3.size(m.mouse.x, m.mouse.y); txt(ctx, m.mouse.sign, v[0], v[1], { size: 15 * q, col: '#33231a', stroke: false, noScale: true }); }
   for (const [ci, c] of m.callouts.entries()) { const k = c.t / 1.4, pop = c.t < .2 ? Ease.outBack(c.t / .2) : 1, [x, y] = at(c.x, c.y, .8); txt(ctx, c.text, x, y - k * 40 - (ci % 3) * 30, { size: 28 * pop, col: '#ffd35c', rot: -.06, alpha: k > .7 ? (1 - k) / .3 : 1 }); }
   drawHUD(ctx, m); if (m.state === 'kocam') drawKOCam(ctx, m); return true;
@@ -2717,7 +2716,7 @@ function renderMatch(ctx, m, alpha) {
   { const s3 = D3(); if (s3 && renderMatch3(ctx, m, alpha, s3)) return; }
   const S = G.save.data.settings, silly = S.silly ? .3 : 1;
   ctx.save();
-  let sx = 0, sy = 0; if (S.shake && m.shakeA > 0) { sx = (R() * 2 - 1) * m.shakeA * silly; sy = (R() * 2 - 1) * m.shakeA * silly; }
+  let sx = 0, sy = 0; if (S.shake && m.shakeA > 0) { sx = (R() * 2 - 1) * m.shakeA * silly * S.shakeAmt; sy = (R() * 2 - 1) * m.shakeA * silly * S.shakeAmt; }
   let z = 1 + m.zoomP * silly, cx = W / 2, cy = H / 2;
   if (m.koCam && m.state === 'kocam') { const k = clamp(m.koT / .3, 0, 1) * (S.silly ? .3 : 1); z = 1 + .5 * k; cx = lerp(W / 2, m.koCam.x, k); cy = lerp(H / 2, m.koCam.y, k); }
   // zoom and full screen: fill the visible width, and follow the human players
@@ -2758,7 +2757,7 @@ function renderMatch(ctx, m, alpha) {
   for (const [ci, c] of m.callouts.entries()) { const k = c.t / 1.4, pop = c.t < .2 ? Ease.outBack(c.t / .2) : 1; txt(ctx, c.text, c.x, c.y - k * 40 - (ci % 3) * 30, { size: 28 * pop, col: '#ffd35c', rot: -.06, alpha: k > .7 ? (1 - k) / .3 : 1, stroke: '#7a2238' }); }
   ctx.restore();
   if (m.theme.tint) { ctx.fillStyle = m.theme.tint; ctx.fillRect(0, 0, W, H); }
-  if (m.chaos === 'disco' && !S.silly) { ctx.fillStyle = `hsla(${(G.time * 120) % 360},90%,60%,.07)`; ctx.fillRect(0, 0, W, H); }
+  if (m.chaos === 'disco' && !S.silly) { ctx.fillStyle = `hsla(${(G.time * (S.flash ? 30 : 120)) % 360},90%,60%,${S.flash ? .03 : .07})`; ctx.fillRect(0, 0, W, H); }
   if (m.mods.flicker) { const f = .25 + .2 * Math.sin(G.time * 2.2) + (Math.sin(G.time * 13) > .93 ? .25 : 0); ctx.fillStyle = `rgba(5,5,20,${clamp(f, 0, .6)})`; ctx.fillRect(0, 0, W, H); }
   { const vg = ctx.createRadialGradient(W / 2, H / 2, H * .42, W / 2, H / 2, H * .95); vg.addColorStop(0, 'rgba(10,5,25,0)'); vg.addColorStop(1, 'rgba(10,5,25,.38)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H); }
   drawHUD(ctx, m);
@@ -2819,7 +2818,7 @@ function drawKOCam(ctx, m) {
   ctx.restore();
 }
 function drawHUD(ctx, m) {
-  const R2 = m.rules;
+  const R2 = m.rules, S = G.save.data.settings;
   // timer chalkboard
   ctx.save(); if (want3()) chalkBoard(ctx); else { ctx.fillStyle = '#8c5631'; rrect(ctx, 590, 4, 150, 48, 8); ctx.fill(); ctx.fillStyle = '#2f4a3a'; rrect(ctx, 596, 9, 138, 38, 5); ctx.fill(); }
   let tl = ''; if (R2.kind === 'survival') tl = 'WAVE ' + m.wave; else if (R2.kind === 'story') tl = m.chapter.sub.toUpperCase(); else if (R2.kind === 'practice') tl = 'PLAYGROUND'; else if (R2.kind === 'tutorial') tl = 'COOKING SCHOOL'; else if (!Number.isFinite(R2.time)) tl = 'ROUND ' + m.round; else { const s = Math.max(0, Math.ceil(R2.time - m.time)); tl = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
@@ -2855,7 +2854,7 @@ function drawHUD(ctx, m) {
   for (const b of m.banners) {
     const k = b.t / b.dur, pop = b.t < .25 ? Ease.outBack(b.t / .25) : 1, a = k > .8 ? (1 - k) / .2 : 1;
     const y = b.style === 'big' ? 330 : b.style === 'chaos' ? 268 : b.style === 'phase' ? 400 : 186;
-    const col = b.style === 'warn' ? (Math.floor(G.time * 5) % 2 ? '#ffcf33' : '#ff5a5f') : b.style === 'chaos' ? `hsl(${(G.time * 200) % 360},90%,65%)` : '#fff4e0';
+    const col = b.style === 'warn' ? (Math.floor(G.time * (S.flash ? 1.5 : 5)) % 2 ? '#ffcf33' : '#ff5a5f') : b.style === 'chaos' ? `hsl(${(G.time * (S.flash ? 40 : 200)) % 360},90%,65%)` : '#fff4e0';
     txt(ctx, b.text, W / 2, y, { size: (b.style === 'big' ? 56 : b.style === 'warn' ? 32 : 36) * pop, col, alpha: a, rot: b.style === 'chaos' ? Math.sin(G.time * 8) * .04 : -.03, lw: 9 });
   }
   if (m.state === 'intro' && m.room && m.round === 1) txt(ctx, m.room.name.toUpperCase(), W / 2, 150, { size: 26, col: '#ffd35c', noScale: true, lw: 6 });
@@ -3626,19 +3625,21 @@ const G = {
     this.last = performance.now(); this.acc = 0; this.ema = 1 / 60; this.slowT = 0; this.fastT = 0;
     requestAnimationFrame(t => this.frame(t));
   },
-  applySettings() { const S = Save.data.settings; this.textScale = S.textSize || 1; const q = { high: 2, medium: 1, low: 0 }[S.quality]; if (q != null && q !== this.quality) { this.quality = q; this.resize(); } if (window.SS3D && window.SS3D.ok) window.SS3D.setQuality(this.quality); this.audio.apply(); },
+  applySettings() { const S = Save.data.settings; this.textScale = S.textSize || 1; userZoom = ZOOMS.includes(S.camDist) ? S.camDist : 1; if (window.SS3D && window.SS3D.ok && window.SS3D.apply) window.SS3D.apply(); this.level2D(); this.audio.apply(); },
+  // the flat layer follows the level the 3D picture runs at
+  level2D() { const S = Save.data.settings, s3 = window.SS3D, l = s3 && s3.level && s3.ok ? s3.level() : S.quality, q = { ultra: 2, high: 2, medium: 1, low: 0 }[l] ?? 2; if (q !== this.quality) { this.quality = q; this.resize(); } },
   resize() {
     const wrap = document.getElementById('wrap'), b = wrap.getBoundingClientRect(); const s = Math.max(.1, Math.min(b.width / VIEW.w, b.height / H));
     const cw = Math.floor(VIEW.w * s), ch = Math.floor(H * s); this.canvas.style.width = cw + 'px'; this.canvas.style.height = ch + 'px';
-    const dpr = Math.min(window.devicePixelRatio || 1, 2) * [.7, .85, 1][this.quality]; this.canvas.width = Math.max(1, Math.round(cw * dpr)); this.canvas.height = Math.max(1, Math.round(ch * dpr)); this.scale = this.canvas.width / VIEW.w; if (window.SS3D && window.SS3D.resize) { window.SS3D.resize(); if (window.SS3D.ok && this._q3 !== this.quality) { this._q3 = this.quality; window.SS3D.setQuality(this.quality); } }
+    const dpr = Math.min(window.devicePixelRatio || 1, 2) * [.7, .85, 1][this.quality]; this.canvas.width = Math.max(1, Math.round(cw * dpr)); this.canvas.height = Math.max(1, Math.round(ch * dpr)); this.scale = this.canvas.width / VIEW.w; if (window.SS3D && window.SS3D.resize) { window.SS3D.resize();  }
     const port = b.height > b.width; document.getElementById('rotate').style.display = port && this.input && this.input.last === 'touch' ? 'block' : 'none';
   },
   autoPause() { const s = this.scene; if (s instanceof MatchScene && !s.pm && s.match.state === 'play') s.pause('Paused while you were away'); this.input.clearTouch(); },
   frame(now) {
-    if (this.crashed) return; requestAnimationFrame(t => this.frame(t));
+    if (this.crashed) return; requestAnimationFrame(t => this.frame(t)); { const c = Save.data.settings.fpsCap; if (c && now - this.last < 1000 / c - 2.5) return; }
     let dt = (now - this.last) / 1000; this.last = now; if (!(dt > 0)) dt = STEP; dt = Math.min(dt, .1);
     this.ema = this.ema * .95 + dt * .05;
-    if (Save.data.settings.quality === 'auto') { if (this.ema > .022) { this.slowT += dt; this.fastT = 0; if (this.slowT > 2 && this.quality > 0) { this.quality--; this.slowT = 0; this.resize(); } } else if (this.ema < .0145) { this.fastT += dt; this.slowT = 0; if (this.fastT > 10 && this.quality < 2) { this.quality++; this.fastT = 0; this.resize(); } } else { this.slowT = this.fastT = 0; } }
+    if ((this.lvT = (this.lvT || 0) + dt) > 1) { this.lvT = 0; this.level2D(); }
     this.acc += dt; let n = 0; while (this.acc >= STEP && n < 5) { this.tick(STEP); this.acc -= STEP; n++; } if (n >= 5) this.acc = 0;
     this.alpha = this.acc / STEP; this.render(); if (window.SS3D && window.SS3D.adapt) window.SS3D.adapt(dt);
   },
@@ -3655,6 +3656,7 @@ const G = {
     this.scene.hits = []; ctx.save(); this.scene.render(ctx); ctx.restore(); if (s3 && s3.ok && !s3.shown) s3.menu();
     if (this.trans) this.renderTrans(ctx);
     this.toasts.forEach((t, i) => { const k = t.t < .3 ? Ease.outBack(t.t / .3) : t.t > 2.8 ? 1 - (t.t - 2.8) / .4 : 1, x = W - 330 * k + 10; panel(ctx, x, 70 + i * 70, 310, 60, { fill: '#fff4e0', stitch: 'rgba(232,85,63,.6)', r: 14 }); ctx.fillStyle = '#ffd35c'; starPath(ctx, x + 30, 100 + i * 70, 16, 5); ctx.fill(); txt(ctx, t.title, x + 56, 88 + i * 70, { size: 15, align: 'left', col: PAL.ink, stroke: false }); txt(ctx, t.desc, x + 56, 110 + i * 70, { size: 12, align: 'left', col: '#6b5a62', stroke: false }); });
+    if (Save.data.settings.showFps) txt(ctx, Math.round(1 / this.ema) + ' fps', -VIEW.off + 14, 18, { size: 15, align: 'left', col: '#bff5c0', noScale: true, lw: 4 });
     if (this.debug) { const sc = this.scene, m = sc.match; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(8, 100, 270, m ? 180 : 60); ctx.font = '12px monospace'; ctx.fillStyle = '#9f9'; ctx.textAlign = 'left'; const L = ['FPS ' + Math.round(1 / this.ema) + '  Q' + this.quality, 'scene ' + sc.constructor.name, 'particles ' + this.fx.n];
       if (m) { L.push('entities ' + (m.plushies.length + m.items.length + m.projs.length + m.gags.length), 'hazards ' + m.hazards.length + '  phase ' + m.phase + '  chaos ' + (m.chaos || '-'), 'tension ' + m.director.tension.toFixed(2)); for (const p of m.plushies.slice(0, 6)) L.push(p.def.key + ' hp' + Math.round(p.hp) + ' ' + (p.ai ? p.ai.state || 'boss' : 'human') + (p.atk ? ' atk' : '') + (p.sp ? ' sp:' + p.sp.kind : '')); }
       L.forEach((l, i) => ctx.fillText(l, 16, 118 + i * 14)); }

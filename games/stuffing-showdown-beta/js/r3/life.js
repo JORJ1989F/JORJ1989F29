@@ -2,20 +2,20 @@
 import { THREE, T, TAU, clamp, lerp, damp, rng, hashS, WX, WZ, angDiff } from './kit.js';
 import * as PR from './props.js';
 import { loadToy, Toy, UNIT } from './toys.js';
-export const LV = { crowd: 5, air: 1 };
+export const LV = { crowd: 5, air: 1, still: 0, shells: 9 }; // how many watchers, how much drifting air, do they move, how furry
 const PAL = {}; export const setPals = m => Object.assign(PAL, m); // toy key -> its colours, told by the game
 // 'bear@x,height,z,turn,size,x2^hat!act'   x2: walks between x and x2.   act: d dances, c cooks, n naps, w waves
 const word = s => { const p = r => (r.exec(s) || [])[1], k = p(/^([a-z0-9]+)/), at = p(/@([-\d.,]+)/); if (!k) throw new Error('crowd ' + s); return { k, pal: +(p(/#(\d)/) || 0), at: at ? at.split(',').map(Number) : null, hat: p(/\^(\w+)/), act: p(/!(\w)/) || 's' }; };
 export const crowdNames = d => (d.crowd || '').split(/\s+/).filter(Boolean).slice(0, LV.crowd).map(word);
 export class Life {
   constructor(world) { this.w = world; this.g = new THREE.Group(); world.scene.add(this.g); this.l = []; this.f = []; this.em = []; this.ch = 0; }
-  clear() { for (const c of this.l) { c.t.dispose(); } for (const f of this.f) { f.o.removeFromParent(); } this.g.clear(); this.l = []; this.f = []; this.em = []; }
+  clear() { for (const c of this.l) { c.t.dispose(); } for (const f of this.f) { f.o.removeFromParent(); f.o.traverse(q => { if (q.isMesh) { q.geometry.dispose(); q.material.dispose(); } }); } this.g.clear(); this.l = []; this.f = []; this.em = []; }
   async load(def) { await Promise.all(crowdNames(def).map(c => Promise.all([loadToy(c.k), c.hat ? PR.need(['h_' + c.hat]) : 0]).catch(e => console.warn(e)))); }
   async build(def, seats, key) {
     this.clear(); const R = rng(hashS(key) + 5), used = []; let i = 0;
     for (const c of crowdNames(def)) { let at = c.at; if (!at) { const s = seats.filter(q => !used.includes(q)); if (!s.length) continue; s.sort((a, b) => Math.abs(a[0] - (-5.2 + i * 2.7)) + (a[3] ? 9 : 0) - Math.abs(b[0] - (-5.2 + i * 2.7)) - (b[3] ? 9 : 0)); const q = s[0]; used.push(q); at = [q[0], q[1], q[2], q[3] ? (q[0] < 0 ? 40 : -40) : 0, .56]; } i++;
       let H; try { H = await loadToy(c.k); } catch (e) { continue; } const pal = (PAL[c.k] || [['#c8a078', '#f0dcc0']]); const t = new Toy(H, pal[c.pal % pal.length], { shells: LV.shells, yaw: 0 }); this.g.add(t.root); const p = { id: i * 7 + 3, anim: { walk: 0, sx: 1, sy: 1, bob: 0 }, vx: 0, vy: 0, st: {}, hp: 1, maxHp: 1, sizeMul: at[4] || .6 }; if (c.hat && PR.has('h_' + c.hat)) { const h = PR.make('h_' + c.hat); h.scale.setScalar(1.2 / UNIT); h.position.y = -.035 / UNIT; t.hatN.add(h); }
-      this.l.push({ c, t, p, x: at[0], y: at[1], z: at[2], yaw: (at[3] || 0) * Math.PI / 180, x2: at[5], ph: R() * 9, j: 0, d: R() * .35, look: 0 }); }
+      this.l.push({ done: 0, c, t, p, x: at[0], y: at[1], z: at[2], yaw: (at[3] || 0) * Math.PI / 180, x2: at[5], ph: R() * 9, j: 0, d: R() * .35, look: 0 }); }
     for (const q of def.fly || []) this.flock(q, R);
     for (const e of def.emit || []) this.em.push({ k: e[0], x: e[1], y: e[2], z: e[3], n: e[4] || 1, c: e[5], ph: R() * 9 });
   }
@@ -29,9 +29,9 @@ export class Life {
       else { const b = new THREE.Mesh(new THREE.SphereGeometry(.5, 8, 6), m); b.scale.set(k === 'fly' || k === 'moth' ? .12 : .26, .2, k === 'bee' ? .6 : .9); o.add(b); const w = k === 'fly' || k === 'moth' ? [[0, 0, .3], [1, 0, .7], [.85, 0, -.1], [0, 0, .1], [.7, 0, -.1], [.6, 0, -.8]] : k === 'bat' ? [[0, 0, .3], [.7, 0, .4], [1.4, 0, -.2], [0, 0, .3], [1.4, 0, -.2], [.8, 0, -.05], [0, 0, .3], [.8, 0, -.05], [0, 0, -.35]] : [[0, 0, .3], [.8, 0, .25], [1.5, 0, -.25], [0, 0, .3], [1.5, 0, -.25], [0, 0, -.3]]; L = new THREE.Mesh(tri(w), m); r = new THREE.Mesh(tri(w.map(q => [-q[0], q[1], q[2]])), m); o.add(L, r); }
       o.scale.setScalar(big * lerp(.8, 1.25, R())); o.traverse(q => { q.castShadow = big > .06; }); this.g.add(o); this.f.push({ o, L, r, k, x, y, z, rx, rz, sp: sp * lerp(.8, 1.2, R()), a: R() * TAU, b: R() * TAU, h: R() }); }
   }
-  update(dt, t, foes) {
+  update(dt, t, foes) { if (LV.still) this.ch = 0;
     this.ch = Math.max(0, this.ch - dt); let fx = 0, fz = 0; if (foes && foes.length) { for (const f of foes) { fx += WX(f.x) / foes.length; fz += WZ(f.y) / foes.length; } }
-    for (const c of this.l) { const p = c.p, a = p.anim, up = this.ch > .05 && this.ch < 1.6 - c.d; let y = c.y, x = c.x, yaw = c.yaw; a.pose = up || c.c.act === 'w' && Math.sin(t * .7 + c.ph) > .75 ? 'victory' : ''; if (up) { const h = Math.abs(Math.sin((t + c.d * 5) * 7.5)); y += h * .13; a.sy = 1 + .10 * h; a.sx = 1 - .06 * h; } else { a.sy = damp(a.sy, 1, 8, dt); a.sx = damp(a.sx, 1, 8, dt); }
+    for (const c of this.l) { if (LV.still && c.done > 6) continue; c.done++; const p = c.p, a = p.anim, up = this.ch > .05 && this.ch < 1.6 - c.d; let y = c.y, x = c.x, yaw = c.yaw; a.pose = up || c.c.act === 'w' && Math.sin(t * .7 + c.ph) > .75 ? 'victory' : ''; if (up) { const h = Math.abs(Math.sin((t + c.d * 5) * 7.5)); y += h * .13; a.sy = 1 + .10 * h; a.sx = 1 - .06 * h; } else { a.sy = damp(a.sy, 1, 8, dt); a.sx = damp(a.sx, 1, 8, dt); }
       p.vx = p.vy = 0; if (c.x2 !== undefined) { const L = Math.abs(c.x2 - c.x), u = (t * .42 + c.ph) / L, k = u % 2, f = k < 1 ? k : 2 - k; x = lerp(c.x, c.x2, clamp(f * 1.16 - .08, 0, 1)); const go = f > .07 && f < .93; yaw = go ? ((k < 1) === (c.x2 > c.x) ? 1.45 : -1.45) : 0; if (go) { p.vx = 60; a.walk = (a.walk || 0) + dt * 3.2; } }
       const act = c.c.act; if (act === 'd' && !up) { a.rot = Math.sin(t * 4.4 + c.ph) * .12; y += Math.abs(Math.sin(t * 4.4 + c.ph)) * .025; } else a.rot = 0; const nap = act === 'n' && !up; if (act === 'c' && !up) { p.held = 1; a.rot = Math.sin(t * 2.6 + c.ph) * .05; } else p.held = 0;
       const want = nap ? 0 : clamp(angDiff(yaw, Math.atan2(fx - x, fz - c.z)), -.8, .8) * (c.x2 !== undefined && p.vx ? .2 : 1); c.look = damp(c.look, want, 2.4, dt); const bl = (t * .31 + c.ph) % 1 > .965;

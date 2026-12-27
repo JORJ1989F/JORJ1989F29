@@ -10,7 +10,9 @@ export const hashS = s => { let h = 2166136261; for (let i = 0; i < s.length; i+
 export const col = h => new THREE.Color(h);
 // world: 100 game pixels are one metre, the middle of the floor is the origin
 export const WX = x => (x - 640) * .01, WZ = y => (y - 372) * .01;
-export async function gz(url) {
+export const NET = { want: 0, got: 0 }; // files asked for and files that have arrived, for the progress bar
+export async function gz(url) { NET.want++; try { return await gz1(url); } finally { NET.got++; } }
+async function gz1(url) {
   const r = await fetch(BASE + url); if (!r.ok) throw new Error(url + ' ' + r.status); const b = await r.arrayBuffer(), u = new Uint8Array(b);
   if (u[0] !== 31 || u[1] !== 139) return b; // some servers unpack it on the way
   return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
