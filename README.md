@@ -24,3 +24,9 @@ Plush toys fight over the Golden Whisk in 109 kitchens. A Beta of Stuffing Showd
 
 - Play: https://jorj1989f.github.io/JORJ1989F29/games/stuffing-showdown-beta/
 - What is done and what is not: `games/stuffing-showdown-beta/COMPLETENESS.md`. Build tools: `tools/stuffing-showdown-beta/`. The first game is unchanged in JORJ1989F05.
+
+## Pew!-Pew! Remastered Beta
+
+Battle robots in 3D, marked as a Beta. The game is unchanged and stays in JORJ1989F04. Produced by Jack Orville Rose Jr.
+
+- Play: https://jorj1989f.github.io/JORJ1989F04/games/pew-pew-4k/
