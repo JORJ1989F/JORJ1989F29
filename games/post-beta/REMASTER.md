@@ -12,7 +12,7 @@ Each upgrade is pushed live as it is made. The counts below are kept current.
 | 2. Graphics choice before loading, four levels up to 4K Ultra | built, to be checked live |
 | 3. Light plan and lighting pass, per stop | 0 of 38 |
 | 4. Visual pop and readability, per stop | 0 of 38 |
-| 5. Plush cast: every person becomes a plush animal | 29 of 58 picture sets |
+| 5. Plush cast: every person becomes a plush animal | 32 of 58 picture sets |
 | 6. Menus, settings, controller, iPhone and iPad | not yet |
 | 7. Rebuilt detail for every stop | 0 of 38 |
 | 8. Checks, speed patches, library listing | not yet |
@@ -113,9 +113,9 @@ Every person in the original becomes a stuffed animal. Each keeps their name, co
 | Townsperson 12 (`townsperson-12`) | plush hamster | yes |
 | Mrs Wick (`mrs-wick`) | plush bear | yes |
 | Tilly (`tilly`) | plush sheep | yes |
-| Stagehand (`stagehand`) | plush cat | rendering |
-| Mayor of Cockle Bay (`mayor-of-cockle-bay`) | plush goat | rendering |
-| Ferryman (`ferryman`) | plush beaver | rendering |
+| Stagehand (`stagehand`) | plush cat | yes |
+| Mayor of Cockle Bay (`mayor-of-cockle-bay`) | plush goat | yes |
+| Ferryman (`ferryman`) | plush beaver | yes |
 | Mother Haggle (`mother-haggle`) | plush toad | rendering |
 | Gardener Snips (`gardener-snips`) | plush pig | rendering |
 | Gardener Snips in a fight (`gardener-snips-fight`) | plush pig | rendering |
@@ -143,4 +143,4 @@ Every person in the original becomes a stuffed animal. Each keeps their name, co
 | Juniper, Moon Gardener (`juniper-moss-2`) | plush rabbit | rendering |
 | Juniper, Night Garden (`juniper-moss-3`) | plush rabbit | rendering |
 
-29 of 58 picture sets done.
+32 of 58 picture sets done.
