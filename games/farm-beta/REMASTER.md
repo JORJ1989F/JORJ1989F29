@@ -10,8 +10,8 @@ Farm is built on Post's engine and draws every character from Post's picture set
 | --- | --- |
 | 1. Beta copy with its own saves, title and credit | yes |
 | 2. Graphics choice before loading: Quick, Medium, High, 4K Ultra, Auto | yes, as in Post Beta |
-| 3. Plush cast | shared with Post Beta, see its REMASTER.md |
-| 4. Light plan, visual pop, menus, settings, controller, phones | not yet |
+| 3. Original cast by default, with the cast whistle (beside the Bag, or H) that swaps in Post Beta's plush cast and turns the world to felt | yes |
+| 4. Lighting and menus | dropped on Dec 27 at Jack's request |
 
 ## Saves
 

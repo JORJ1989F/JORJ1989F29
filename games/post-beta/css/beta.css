@@ -29,3 +29,14 @@
 #gfxpick .bar i{display:block;height:100%;background:#c4622d;transition:width .15s}
 @media (max-width:560px){#gfxpick .lv{grid-template-columns:1fr;grid-template-areas:'n' 'd' 's'}#gfxpick h2{margin-right:70px}#gfxpick .card::before{width:48px;height:58px}}
 @media (prefers-reduced-motion:reduce){#gfxpick .lv{transition:none}#gfxpick .lv.at{transform:none}}
+
+/* the cast whistle, beside the Bag */
+#whistleBtn{background:#fff;height:48px;padding:0 12px;margin-right:8px;box-shadow:var(--lift);display:flex;align-items:center;gap:6px;border-radius:inherit}
+#whistleBtn svg{width:40px;height:28px;display:block}
+#whistleBtn svg .toot{opacity:0}
+#whistleBtn.on{background:#fbe7b0}
+#whistleBtn.blow svg{animation:pheep .5s ease-out}
+#whistleBtn.blow svg .toot{animation:toot .6s ease-out}
+@keyframes pheep{0%{transform:rotate(0)}30%{transform:rotate(-12deg) scale(1.12)}100%{transform:rotate(0)}}
+@keyframes toot{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#whistleBtn.blow svg,#whistleBtn.blow svg .toot{animation:none}}

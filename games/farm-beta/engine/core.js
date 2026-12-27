@@ -28,8 +28,8 @@ function stepTweens(dt) {
    The Beta keeps its own saves, so it never overwrites the original's. On first start it copies the original's progress in, and leaves that save as it is. */
 const KEY = 'farm-beta-1', SETKEY = 'farm-beta-set', BETA = '0.9';
 try { for (const [a, b] of [['farm-game-1', KEY], ['farm-game-set', SETKEY]]) { const v = localStorage.getItem(a); if (v && !localStorage.getItem(b)) localStorage.setItem(b, v); } } catch (e) { }
-const Opt = { music: 1, sfx: 1, timing: 1, text: 1, zoom: 1, pic: 4, bright: 1, wx: 2, pace: 1 , dyn: 1, ask: 1};
-const OPTVALS = { zoom: [.8, 1, 1.2], pic: [0, 1, 2, 3, 4], dyn: [0, 1], ask: [0, 1] };
+const Opt = { music: 1, sfx: 1, timing: 1, text: 1, zoom: 1, pic: 4, bright: 1, wx: 2, pace: 1 , dyn: 1, ask: 1, plush: 0 };
+const OPTVALS = { zoom: [.8, 1, 1.2], pic: [0, 1, 2, 3, 4], dyn: [0, 1], ask: [0, 1], plush: [0, 1] };
 /* Beta picture levels (Quick, Medium, High, 4K Ultra) on top of the original's detail levels 1 to 3. Level 0 is only ever reached by Auto on a struggling device. */
 const LVL = t => [1, 2, 3, 3][t];
 const tier = () => Opt.pic === 4 ? clamp(Post.lvl - 1, 0, 2) : Opt.pic;

@@ -9,13 +9,16 @@ Each upgrade is pushed live as it is made. The counts below are kept current.
 | Stage | Done |
 | --- | --- |
 | 1. Beta copy with its own saves, title and credit | yes |
-| 2. Graphics choice before loading, four levels up to 4K Ultra | built, to be checked live |
-| 3. Light plan and lighting pass, per stop | 0 of 38 |
-| 4. Visual pop and readability, per stop | 0 of 38 |
-| 5. Plush cast: every person becomes a plush animal | 32 of 58 picture sets |
-| 6. Menus, settings, controller, iPhone and iPad | not yet |
-| 7. Rebuilt detail for every stop | 0 of 38 |
-| 8. Checks, speed patches, library listing | not yet |
+| 2. Graphics choice before loading: Quick, Medium, High, 4K Ultra, Auto | yes |
+| 3. Original cast by default, with a whistle that swaps in the plush cast and a felt world | yes |
+| 4. Plush picture sets | 32 made, no more planned |
+| 5. Lighting and menus | dropped on Dec 27 at Jack's request |
+
+## The cast whistle
+
+The game opens with the original cast. The whistle beside the Bag (or the H key, or Settings, Cast) swaps everyone who has a plush set for their plush counterpart, and the world turns to felt with them: soft fabric grain and weave on every surface, quieter shine, a velvet edge where surfaces turn away, and patchwork squares with running stitches on the ground. Blow it again and the originals and the usual world come back. The choice is kept with the settings (`post-beta-set`, `plush`). People without a plush set stay as they are in both. The cast page in the bag follows the whistle too.
+
+Files: the originals are in `cast/sheets` and `cast/faces` as in Post. The plush sets are in `cast/plush/` with their frames in `cast/plush/frames.js` (`CAST_PLUSH`). `js/whistle.js` does the swap, and the felt look is the `uPlush` part of `js/look.js`.
 
 ## The 38 stops
 
@@ -80,7 +83,7 @@ Resolution follows speed (on by default, in Settings): when frames run slow it d
 
 ## Plush cast (Part U)
 
-Every person in the original becomes a stuffed animal. Each keeps their name, colours and signature clothes and props. They are sewn toys, built and rendered in Blender (Cycles) by the toy maker in `tools/plush/`, with seams, stitching, button eyes and fur that catches the light. Their picture sets replace the original's frame for frame, at the same size and with the same timing, so every hitbox, reach and timing number stays the original's.
+Each plush set is a stuffed-animal counterpart of a person in the original, shown when the whistle is blown. Each keeps their name, colours and signature clothes and props. They are sewn toys, built and rendered in Blender (Cycles) by the toy maker in `tools/plush/`, with seams, stitching, button eyes and fur that catches the light. Their picture sets replace the original's frame for frame, at the same size and with the same timing, so every hitbox, reach and timing number stays the original's.
 
 | Picture set | Now | Done |
 | --- | --- | --- |
@@ -116,31 +119,31 @@ Every person in the original becomes a stuffed animal. Each keeps their name, co
 | Stagehand (`stagehand`) | plush cat | yes |
 | Mayor of Cockle Bay (`mayor-of-cockle-bay`) | plush goat | yes |
 | Ferryman (`ferryman`) | plush beaver | yes |
-| Mother Haggle (`mother-haggle`) | plush toad | rendering |
-| Gardener Snips (`gardener-snips`) | plush pig | rendering |
-| Gardener Snips in a fight (`gardener-snips-fight`) | plush pig | rendering |
-| Shopkeeper (`shopkeeper`) | plush hamster | rendering |
-| Gambler (`gambler`) | plush dog | rendering |
-| The Tollmaster on his feet (`the-tollmaster`) | plush warthog | rendering |
-| Bog witch (`bog-witch`) | plush possum | rendering |
-| Storm conjurer (`storm-wizard`) | plush sheep | rendering |
-| Sooty miner (`tunnel-miner`) | plush mole | rendering |
-| Parcel thief (`parcel-thief`) | plush raccoon | rendering |
-| Hedge bandit (`hedge-bandit`) | plush weasel | rendering |
-| Rope-end pirate (`rope-pirate`) | plush rat | rendering |
-| Dust raider (`dust-raider`) | plush jackal | rendering |
-| Matinee usher (`matinee-usher`) | plush mouse | rendering |
-| Angry usher (`angry-usher`) | plush dog | rendering |
-| The Registrar (`the-registrar`) | plush sheep | rendering |
-| Tock, Master of Hours (`bramwell-tock-2`) | plush mouse | rendering |
-| Tock, the Twelfth Hour (`bramwell-tock-3`) | plush mouse | rendering |
-| Flint, Tunnel Boss (`marla-flint-2`) | plush marmot | rendering |
-| Flint, Heart of the Mountain (`marla-flint-3`) | plush marmot | rendering |
-| Wren, Warden of the Lane (`wren-hollow-2`) | plush squirrel | rendering |
-| Wren, Arrow of Morning (`wren-hollow-3`) | plush squirrel | rendering |
-| Saltash, Commodore (`captain-saltash-2`) | plush otter | rendering |
-| Saltash, Queen of the Bay (`captain-saltash-3`) | plush otter | rendering |
-| Juniper, Moon Gardener (`juniper-moss-2`) | plush rabbit | rendering |
-| Juniper, Night Garden (`juniper-moss-3`) | plush rabbit | rendering |
+| Mother Haggle (`mother-haggle`) | plush toad | not made |
+| Gardener Snips (`gardener-snips`) | plush pig | not made |
+| Gardener Snips in a fight (`gardener-snips-fight`) | plush pig | not made |
+| Shopkeeper (`shopkeeper`) | plush hamster | not made |
+| Gambler (`gambler`) | plush dog | not made |
+| The Tollmaster on his feet (`the-tollmaster`) | plush warthog | not made |
+| Bog witch (`bog-witch`) | plush possum | not made |
+| Storm conjurer (`storm-wizard`) | plush sheep | not made |
+| Sooty miner (`tunnel-miner`) | plush mole | not made |
+| Parcel thief (`parcel-thief`) | plush raccoon | not made |
+| Hedge bandit (`hedge-bandit`) | plush weasel | not made |
+| Rope-end pirate (`rope-pirate`) | plush rat | not made |
+| Dust raider (`dust-raider`) | plush jackal | not made |
+| Matinee usher (`matinee-usher`) | plush mouse | not made |
+| Angry usher (`angry-usher`) | plush dog | not made |
+| The Registrar (`the-registrar`) | plush sheep | not made |
+| Tock, Master of Hours (`bramwell-tock-2`) | plush mouse | not made |
+| Tock, the Twelfth Hour (`bramwell-tock-3`) | plush mouse | not made |
+| Flint, Tunnel Boss (`marla-flint-2`) | plush marmot | not made |
+| Flint, Heart of the Mountain (`marla-flint-3`) | plush marmot | not made |
+| Wren, Warden of the Lane (`wren-hollow-2`) | plush squirrel | not made |
+| Wren, Arrow of Morning (`wren-hollow-3`) | plush squirrel | not made |
+| Saltash, Commodore (`captain-saltash-2`) | plush otter | not made |
+| Saltash, Queen of the Bay (`captain-saltash-3`) | plush otter | not made |
+| Juniper, Moon Gardener (`juniper-moss-2`) | plush rabbit | not made |
+| Juniper, Night Garden (`juniper-moss-3`) | plush rabbit | not made |
 
-32 of 58 picture sets done.
+32 of 58 picture sets made. The other 26 people have no plush counterpart and look the same either way.
