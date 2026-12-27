@@ -291,3 +291,7 @@ Asked for: more going on in every place, and props that can be destroyed or used
 - Each has its own scenery, light, moving background, hazard, props, music, stitched sign, short story scene and boss.
 - Seven new bosses, the last being Countess Selvedge, and a new final ending. The first ending now leads into part two.
 - The enemies in the new stages are the same eight kinds as before, in new mixes.
+
+## Update, 26 December 2026: comic effects and sixteen baddies
+- Word bursts, speed lines and dizzy stars in fights (src/comic.js). Options, Graphics, Comic effects turns them off.
+- Eight new foes: Waddle (belly slide), Butter (head butt), Rollo (rolling tuck), Sly (hit and back off), Hoot (three-spool volley), Lambkin (pounce), Shellby (shell spin), Dusty (swooper). Each swaps in for every other one of an older foe from stages 2 to 9 on.

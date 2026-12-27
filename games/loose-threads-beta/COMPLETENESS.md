@@ -159,3 +159,6 @@ There is no original game to compare with, so the list is built from this game's
 - Browser: all 21 new stages loaded and played through their stretches with no errors. The handover from stage 21 to 22 and the final ending were stepped through.
 - Not tested: a full playthrough by a person, frame rate on real hardware, a real phone, iPad or controller, and listening to the new music.
 - The stage table earlier in this file lists the first 21; the second 21 are in REMASTER.md.
+
+## 26 December 2026: comic effects and sixteen baddies
+Checked: the fight bot on 42 stages (Easy 0 failed for all heroes; Standard 1 failed, Juno; Hard failures rose for Juno to 17 of 42), and three stages played in headless Chrome with no errors. Not tested: a human playthrough, real phones or controllers.

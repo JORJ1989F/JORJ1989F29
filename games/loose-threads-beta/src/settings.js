@@ -25,6 +25,7 @@ export const SET = [
   S('Graphics', 'bloom', 'Glow', ['Off', 'Low', 'High'], 1, 'Light spilling from lamps.'),
   S('Graphics', 'dof', 'Depth of focus', onoff, 1, 'Softens the far distance. Never the fight.'),
   S('Graphics', 'particles', 'Stuffing and sparks', ['Few', 'Some', 'Lots'], 2, 'How much flies about when a hit lands.'),
+  S('Graphics', 'comic', 'Comic effects', ['Off', 'On'], 1, 'Word bursts, speed lines and dizzy stars in fights.'),
   S('Graphics', 'lamps', 'Lamp light', ['Off', 'On'], 1, 'Lamps light what is near them.'),
   S('Graphics', 'bright', 'Brightness', steps, 3, 'Neutral is 0.'),
   S('Graphics', 'contrast', 'Contrast', steps, 3, 'Neutral is 0.'),

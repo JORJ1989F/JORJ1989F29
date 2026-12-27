@@ -92,6 +92,10 @@ export class Toy {
       else if (a.move === 'shoot') { arm(6, -1.55 + .25 * k, 0, .1); arm(5, -1.1, .4); }
       else if (a.move === 'throw' || a.move === 'foeToss') { arm(6, hit ? -1.6 + after : -3.0 * wind); arm(5, hit ? -1.6 + after : -3.0 * wind); b[1].rotation.x = hit ? .5 * k : -.3 * back; }
       else if (a.move === 'slam') { const up = hit ? 0 : wind; arm(5, hit ? -1.2 : -3.0 * up, -.3); arm(6, hit ? -1.2 : -3.0 * up, .3); R.position.y = hit ? 0 : .6 * up; b[1].rotation.x = hit ? .6 * k : -.3 * up; }
+      else if (a.move === 'slide') { if (hit && k) { R.rotation.x = 1.3; R.position.y = .3; arm(5, .9, -.9); arm(6, .9, .9); } else { b[1].rotation.x = -.3 * back; arm(5, .6 * back, -1.2); arm(6, .6 * back, 1.2); } }
+      else if (a.move === 'roll') { if (hit && k) { spin = a.t * 22; b[1].scale.set(1.22, .68, 1.22); b[2].rotation.x = .7; arm(5, -1.2, .9); arm(6, -1.2, -.9); } else { b[1].scale.set(1 + .15 * back, 1 - .2 * back, 1 + .15 * back); b[2].rotation.x = .5 * back; } }
+      else if (a.move === 'butt') { b[1].rotation.x = hit ? .75 * k : -.4 * back; b[2].rotation.x = hit ? .65 * k : -.2 * back; arm(5, hit ? 1.0 * k : -.4, -.6); arm(6, hit ? 1.0 * k : -.4, .6); if (hit && k) { b[7].rotation.x = Math.sin(t * 24) * .9; b[8].rotation.x = -b[7].rotation.x; } }
+      else if (a.move === 'pounce') { if (hit && k) { arm(5, -2.6, -.9); arm(6, -2.6, .9); b[7].rotation.x = -1.1; b[8].rotation.x = -1.1; b[1].rotation.x = .35; } else { b[1].scale.set(1 + .14 * back, 1 - .22 * back, 1 + .14 * back); arm(5, .5 * back, -.6); arm(6, .5 * back, .6); } }
       else if (a.move === 'charge') { b[1].rotation.x = hit ? .7 : -.25 * back; b[2].rotation.x = hit ? -.35 : .2; arm(5, hit ? 1.0 : -.5, -.4); arm(6, hit ? 1.0 : -.5, .4); if (hit && k) { b[7].rotation.x = Math.sin(t * 26) * .9; b[8].rotation.x = -b[7].rotation.x; } }
       /* every foe's wind-up leans back and swells, so it can be read and dodged */
       if (!a.player && !hit) { const s = 1 + .08 * wind; b[2].scale.setScalar(s); R.position.x = Math.sin(a.t * 45) * .02 * wind; }

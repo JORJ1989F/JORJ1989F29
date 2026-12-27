@@ -13,6 +13,7 @@ import { opt, disk, SET } from './settings.js';
 import * as Snd from './audio.js';
 import { sfx } from './audio.js';
 import * as In from './input.js';
+import { initComic, comicEvent, clearComic, drawComic } from './comic.js';
 import { $, el, show, current, menuKey, reshow, toast, confirm, glyph, keyName, padStyle } from './ui.js';
 
 const LP = window.LoadPage, BOOT = window.LTBOOT, canvas = $('gl'), now = () => performance.now();
@@ -85,7 +86,7 @@ function load(stage) {
   if (envRT) envRT.dispose(); envRT = pmrem.fromScene(es, 0, .5, 200); scene.environment = envRT.texture; scene.environmentIntensity = .7; es.traverse(o => { if (o.geometry) { o.geometry.dispose(); o.material.dispose(); } });
   post.g.exp.value = L.exp; scene.userData.clear = new THREE.Color(L.sky[1]);
 }
-function clearActors() { for (const t of toys.values()) dropToy(t); toys.clear(); for (const m of meshes.values()) scene.remove(m); meshes.clear(); for (const p of bits) p.life = 0; for (const c of chunks) c.life = 0; $('caption').classList.remove('on'); }
+function clearActors() { for (const t of toys.values()) dropToy(t); toys.clear(); for (const m of meshes.values()) scene.remove(m); meshes.clear(); for (const p of bits) p.life = 0; for (const c of chunks) c.life = 0; clearComic(); $('caption').classList.remove('on'); }
 function dropToy(t) { scene.remove(t.o); if (t.ring) scene.remove(t.ring); if (t.rig && t.rig.sk) t.rig.sk.dispose(); }
 function toy(key, D) { let t = toys.get(key); if (!t) { t = new Toy(D); toys.set(key, t); scene.add(t.o); } return t; }
 function mesh(key, make) { let m = meshes.get(key); if (!m) { m = make(); meshes.set(key, m); scene.add(m); } return m; }
@@ -142,6 +143,7 @@ function events() {
     sfx(e.t === 'hit' && e.heavy ? 'heavy' : e.t === 'bossDown' ? 'ko' : e.t === 'break' ? e.stuff : e.t, x);
     if (e.t === 'hazwarn') caption(HAZARD[G.S.place.id] + '! Jump it or move');
     if (opt.get('captions') && heard[e.t]) caption(heard[e.t]);
+    if (opt.get('comic')) comicEvent(e, !!(opt.get('motion') || opt.get('flash')));
     if (e.t === 'hit') { burst(e.x, e.y, e.z, e.heavy ? 14 : 7, '#fdf6ea'); burst(e.x, e.y, e.z, e.heavy ? 6 : 3, e.player ? '#ff6a5a' : '#ffe060', true, e.heavy ? 1.3 : .8); hitstop = Math.max(hitstop, e.heavy ? .085 : .04); if (e.heavy && opt.get('shake') && !opt.get('motion')) shake = .22; In.rumble(e.heavy ? .7 : .35, e.heavy ? 160 : 80); if (!e.player) lastHit = e.id, lastHitT = 3; }
     else if (e.t === 'block') burst(e.x, e.y, e.z, 4, '#bfe8ff', true);
     else if (e.t === 'break') { wreck(e.x, e.y, e.z, 18, e.c); burst(e.x, e.y, e.z, 10, e.c, false, 1.3); burst(e.x, e.y, e.z, 7, '#fff0a0', true, 1.2); hitstop = Math.max(hitstop, .05); if (opt.get('shake') && !opt.get('motion')) shake = Math.max(shake, .14); }
@@ -487,7 +489,7 @@ function tick(dt) {
   if (G && (state === 'play' || state === 'won' || state === 'overwait')) simulate(dt);
   if (G && ['play', 'won', 'overwait', 'paused', 'results', 'over'].includes(state)) {
     const still = state === 'paused'; actors(still ? 0 : dt); follow(still ? 0 : dt); lights(cam.x, cam.z);
-    const p = G.players[0]; fadeAround(p.x, p.y + .8, p.z); if (!still) drawFx(dt); if (!$('hud').hidden) drawHud();
+    const p = G.players[0]; fadeAround(p.x, p.y + .8, p.z); if (!still) { drawFx(dt); drawComic(dt, camera, G); } if (!$('hud').hidden) drawHud();
   } else if (state === 'story') { drawStory(dt); drawFx(dt); }
   else if (world && (state === 'title' || state === 'menu' || state === 'select' || state === 'credits')) { drawQuiet(dt); drawFx(dt); }
   if (flash > 0) flash -= dt; post.g.flash.value = opt.get('flash') ? 0 : Math.max(0, flash);
@@ -502,7 +504,7 @@ function draw() { if (world && LP.state !== 'shut') { post.glowK = 0; post.g.foc
 function start() {
   onProgress.fn = (d, n) => { if (LP.state === 'boot') LP.progress(.25 + .7 * d / Math.max(1, n)); };
   LP.progress(.15); LP.say('Threading the needle');
-  setup(); In.menuSink((k, rep) => {
+  setup(); initComic(); In.menuSink((k, rep) => {
     if (trans) return; if (state === 'story') { if (k === 'ok' && !rep) nextLine(); else if (k === 'back') skipStory(); return; }
     if (state === 'play') return; if (k === 'start') k = state === 'paused' && current() && current().title === 'Paused' ? 'back' : 'any'; menuKey(k, rep);
   });

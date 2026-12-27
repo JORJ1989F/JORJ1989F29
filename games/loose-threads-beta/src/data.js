@@ -26,7 +26,11 @@ export const MOVES = {
   foeToss: { dur: .95, a: .48, b: .52, reach: 0,    wide: 0,   dmg: 10, push: 3 },
   charge:  { dur: 1.7, a: .65, b: 1.55, reach: 1.3, wide: 1.1, dmg: 18, push: 8, down: 1, lunge: 9 },
   slam:    { dur: 1.25, a: .68, b: .82, reach: 3.0, wide: 9,   dmg: 18, push: 7, down: 1, round: 1 },
-  spin:    { dur: 2.0, a: .55, b: 1.75, reach: 1.6, wide: 9,   dmg: 14, push: 6, down: 1, round: 1, lunge: 3.4 }
+  spin:    { dur: 2.0, a: .55, b: 1.75, reach: 1.6, wide: 9,   dmg: 14, push: 6, down: 1, round: 1, lunge: 3.4 },
+  slide:   { dur: 1.3, a: .50, b: 1.00, reach: 1.1, wide: .8,  dmg: 8,  push: 5, down: 1, lunge: 7 },
+  roll:    { dur: 1.6, a: .55, b: 1.30, reach: 1.1, wide: 9,   dmg: 9,  push: 5, down: 1, round: 1, lunge: 6 },
+  butt:    { dur: 1.05, a: .52, b: .74, reach: 1.3, wide: .8,  dmg: 8,  push: 6, lunge: 7 },
+  pounce:  { dur: 1.2, a: .42, b: .95, reach: 1.4, wide: 9,   dmg: 9,  push: 4, down: 1, round: 1, lunge: 4 }
 };
 
 export const WEAPONS = {
@@ -72,7 +76,16 @@ export const FOES = {
   brick:  { name: 'Brick',      species: 'walrus', body: '#8d6f63', hp: 92, speed: 1.7, scale: 1.28, wear: 'overalls', tint: '#7a4a2a', moves: ['foe', 'foeKick'], score: 900, heavy: 1 },
   gnaw:   { name: 'Gnaw',       species: 'beaver', body: '#7b5030', hp: 58, speed: 2.2, scale: 1.04, wear: 'helmet',  tint: '#e07a1f', moves: ['foe', 'foeKick'], score: 700, guard: .45 },
   hopper: { name: 'Hopper',     species: 'frog',   body: '#5d9a46', hp: 40, speed: 2.8, scale: .92, wear: 'goggles', tint: '#8c2fb0', moves: ['foeDive'], score: 600 },
-  drone:  { name: 'Night Wing', species: 'bat',    body: '#4a3a6a', hp: 34, speed: 3.4, scale: .9,  wear: 'sash',    tint: '#35c0c8', moves: ['foeDive', 'foe'], score: 650 }
+  drone:  { name: 'Night Wing', species: 'bat',    body: '#4a3a6a', hp: 34, speed: 3.4, scale: .9,  wear: 'sash',    tint: '#35c0c8', moves: ['foeDive', 'foe'], score: 650 },
+  /* the second eight, each with its own trick */
+  waddle: { name: 'Waddle',     species: 'penguin',  body: '#2c3448', hp: 34, speed: 2.5, scale: .9,  wear: 'scarf',   tint: '#e8b020', moves: ['slide', 'slide', 'foe'], score: 500 },
+  butter: { name: 'Butter',     species: 'goat',     body: '#d8c8a0', hp: 46, speed: 2.4, scale: 1.02, wear: 'shawl',   tint: '#2a7a5a', moves: ['butt', 'butt', 'foe'], score: 600 },
+  rollo:  { name: 'Rollo',      species: 'armadillo', body: '#a87870', hp: 48, speed: 2.1, scale: 1.0,  wear: 'bandana', tint: '#2860c0', moves: ['roll', 'foe'], score: 750, guard: .18 },
+  sly:    { name: 'Sly',        species: 'fox',      body: '#9a4a6a', hp: 36, speed: 3.6, scale: .97, wear: 'satchel', tint: '#46386a', moves: ['foeKick', 'foe'], score: 700, skittish: 1 },
+  hoot:   { name: 'Hoot',       species: 'owl',      body: '#7a5a3a', hp: 40, speed: 2.1, scale: .98, wear: 'labcoat', tint: '#c84a30', moves: ['foeToss'], score: 700, ranged: 1, spread: 1 },
+  lambkin:{ name: 'Lambkin',    species: 'lamb',     body: '#eee4d4', hp: 42, speed: 2.6, scale: .9,  wear: 'dancer',  tint: '#d8386a', moves: ['pounce', 'pounce', 'foe'], score: 650 },
+  shell:  { name: 'Shellby',    species: 'tortoise', body: '#6a8a4a', hp: 76, speed: 1.6, scale: 1.24, wear: 'helmet',  tint: '#3a8a8a', moves: ['foe', 'foe', 'spin'], score: 1000, heavy: 1, guard: .35 },
+  dusty:  { name: 'Dusty',      species: 'moth',     body: '#b0a080', hp: 28, speed: 3.6, scale: .86, wear: 'courier', tint: '#6a4ac0', moves: ['foeDive', 'foeDive', 'foe'], score: 600 }
 };
 
 export const BOSSES = {
@@ -159,6 +172,9 @@ for (const p of PLACES) p.stages.forEach((st, i) => {
   const all = p.stages.flatMap(q => q.segs.flat(2)).filter(k => FOES[k]); const pick = n => all[(i * 7 + n * 5) % all.length];
   st.segs.splice(1, 0, [[pick(0), pick(1), pick(2)], [pick(3), pick(4)].concat(i ? [pick(5)] : [])]);
 });
+/* bring in the second eight: from a given stage on, every other one of a first-eight foe is its new cousin */
+const COUSIN = { snip: ['waddle', 1], gnaw: ['rollo', 3], scruff: ['butter', 2], prowl: ['sly', 4], chuck: ['hoot', 5], hopper: ['lambkin', 6], brick: ['shell', 7], drone: ['dusty', 8] };
+{ const seen = {}; PLACES.forEach((p, pi) => p.stages.forEach((st, si) => { st.segs = st.segs.map(seg => seg.map(wave => wave.map(k => { const c = COUSIN[k]; if (!c || pi * 3 + si < c[1]) return k; seen[k] = (seen[k] || 0) + 1; return seen[k] % 2 ? c[0] : k; }))); })); }
 export const STAGES = [];
 PLACES.forEach((p, pi) => p.stages.forEach((s, si) => STAGES.push(Object.assign({ place: p, pi, si, i: pi * 3 + si }, s))));
 

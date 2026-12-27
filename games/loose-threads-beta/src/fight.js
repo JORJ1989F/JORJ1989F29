@@ -182,9 +182,9 @@ function foe(g, f, dt) {
   if (f.st === 'attack') {
     const M = MOVES[f.move];
     if (f.t < M.a * .6) f.face = Math.atan2(dx, dz);
-    if (M.lunge) { const on = f.t > M.a * .9 && f.t < M.b; const s = on ? M.lunge : 0; if (f.move === 'spin' && on) f.face += 0; f.vx = Math.sin(f.move === 'spin' ? Math.atan2(dx, dz) : f.face) * s; f.vz = Math.cos(f.move === 'spin' ? Math.atan2(dx, dz) : f.face) * s; if (f.move === 'foeDive' && f.t > M.a * .9 && f.y <= 0 && !f.dived) { f.dived = true; f.vy = 4.5; f.y = .001; } }
+    if (M.lunge) { const on = f.t > M.a * .9 && f.t < M.b; const s = on ? M.lunge : 0; if (f.move === 'spin' && on) f.face += 0; f.vx = Math.sin(f.move === 'spin' ? Math.atan2(dx, dz) : f.face) * s; f.vz = Math.cos(f.move === 'spin' ? Math.atan2(dx, dz) : f.face) * s; if ((f.move === 'foeDive' || f.move === 'pounce') && f.t > M.a * .9 && f.y <= 0 && !f.dived) { f.dived = true; f.vy = 4.5; f.y = .001; } }
     if (f.t >= M.a && f.t <= M.b) {
-      if (f.move === 'foeToss') { if (!f.hit.size) { f.hit.add(0); shoot(g, f, f.boss ? 'barrel' : 'spool', 8.5, M.dmg); if (f.kind === 'moth') for (const off of [-.45, .45]) { f.face += off; shoot(g, f, 'spool', 8, M.dmg); f.face -= off; } } }
+      if (f.move === 'foeToss') { if (!f.hit.size) { f.hit.add(0); shoot(g, f, f.boss ? 'barrel' : 'spool', 8.5, M.dmg); if (f.kind === 'moth' || f.F.spread) for (const off of [-.45, .45]) { f.face += off; shoot(g, f, 'spool', 8, f.boss ? M.dmg : 6); f.face -= off; } } }
       else { if (f.move === 'slam' && !f.boom) { f.boom = true; g.events.push({ t: 'slam', x: f.x, z: f.z }); } strike(g, f, M, M.dmg); if (f.move === 'spin' && f.t % .5 < dt) f.hit.clear(); }
     }
     if (f.t >= M.dur && f.y <= 0) { set(f, 'idle'); f.vx = f.vz = 0; f.cool = (f.boss ? .55 : 1.1) + g.rnd() * (f.boss ? .9 : 1.6) * (g.difficulty === 'hard' ? .6 : g.difficulty === 'easy' ? 1.5 : 1); }
@@ -196,11 +196,11 @@ function foe(g, f, dt) {
   /* ready and allowed: close in. Otherwise circle at a polite distance */
   const want = turn && f.cool <= 0;
   const M0 = f.next || (f.next = f.F.moves[Math.floor(g.rnd() * f.F.moves.length)]), M = MOVES[M0];
-  const range = M0 === 'foeToss' ? 5.5 : M0 === 'charge' || M0 === 'spin' ? 5 : M0 === 'foeDive' ? 3 : M.reach * .9;
+  const range = M0 === 'foeToss' ? 5.5 : M0 === 'charge' || M0 === 'spin' ? 5 : M0 === 'foeDive' ? 3 : M0 === 'slide' || M0 === 'roll' ? 4.2 : M0 === 'butt' || M0 === 'pounce' ? 2.8 : M.reach * .9;
   if (want && d < range + .15 && Math.abs(p.y) < 1 && p.st !== 'down') { set(f, 'attack', M0); f.next = null; f.boom = false; f.dived = false; f.vx = f.vz = 0; g.events.push({ t: 'windup', x: f.x, z: f.z, boss: f.boss, move: M0 }); return; }
   let tx, tz;
   if (want) { tx = p.x - dx / d * range * .8; tz = p.z - dz / d * range * .8; }
-  else { const a = (f.slot * 2.1 + g.t * .25) % (Math.PI * 2), r = f.F.ranged ? 4.5 : 2.6; tx = p.x + Math.sin(a) * r; tz = p.z + Math.cos(a) * r; }
+  else { const a = (f.slot * 2.1 + g.t * .25) % (Math.PI * 2), r = f.F.ranged || (f.F.skittish && f.cool > 0) ? 4.8 : 2.6; tx = p.x + Math.sin(a) * r; tz = p.z + Math.cos(a) * r; }
   tx = clamp(tx, -HALF, HALF); tz = clamp(tz, -(g.seg + 1) * SEG + .7, -g.seg * SEG - .2);
   const ex = tx - f.x, ez = tz - f.z, e = Math.hypot(ex, ez);
   if (e > .18) { const s = f.F.speed * (want ? 1 : .65); f.vx = ex / e * s; f.vz = ez / e * s; f.st = 'walk'; } else { f.vx = f.vz = 0; f.st = 'idle'; }
