@@ -12,7 +12,7 @@ Each upgrade is pushed live as it is made. The counts below are kept current.
 | 2. Graphics choice before loading, four levels up to 4K Ultra | built, to be checked live |
 | 3. Light plan and lighting pass, per stop | 0 of 38 |
 | 4. Visual pop and readability, per stop | 0 of 38 |
-| 5. Plush cast: every person becomes a plush animal | 23 of 58 picture sets |
+| 5. Plush cast: every person becomes a plush animal | 26 of 58 picture sets |
 | 6. Menus, settings, controller, iPhone and iPad | not yet |
 | 7. Rebuilt detail for every stop | 0 of 38 |
 | 8. Checks, speed patches, library listing | not yet |
@@ -107,9 +107,9 @@ Every person in the original becomes a stuffed animal. Each keeps their name, co
 | Townsperson 06 (`townsperson-06`) | plush dog | yes |
 | Townsperson 07 (`townsperson-07`) | plush deer | yes |
 | Townsperson 08 (`townsperson-08`) | plush mouse | yes |
-| Townsperson 09 (`townsperson-09`) | plush pig | rendering |
-| Townsperson 10 (`townsperson-10`) | plush badger | rendering |
-| Townsperson 11 (`townsperson-11`) | plush otter | rendering |
+| Townsperson 09 (`townsperson-09`) | plush pig | yes |
+| Townsperson 10 (`townsperson-10`) | plush badger | yes |
+| Townsperson 11 (`townsperson-11`) | plush otter | yes |
 | Townsperson 12 (`townsperson-12`) | plush hamster | rendering |
 | Mrs Wick (`mrs-wick`) | plush bear | rendering |
 | Tilly (`tilly`) | plush sheep | rendering |
@@ -143,4 +143,4 @@ Every person in the original becomes a stuffed animal. Each keeps their name, co
 | Juniper, Moon Gardener (`juniper-moss-2`) | plush rabbit | rendering |
 | Juniper, Night Garden (`juniper-moss-3`) | plush rabbit | rendering |
 
-23 of 58 picture sets done.
+26 of 58 picture sets done.
