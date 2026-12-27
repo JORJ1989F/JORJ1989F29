@@ -83,10 +83,17 @@ export const BOSSES = {
   dock:     { name: 'Dockmaster Plate', species: 'armadillo', body: '#a98668', hp: 400, speed: 2.7, scale: 1.45, wear: 'helmet',  tint: '#e0b02a', moves: ['foe', 'spin', 'charge', 'foeKick'], score: 9000 },
   floe:     { name: 'Sleet',            species: 'penguin',   body: '#2c3550', hp: 260, speed: 3.2, scale: 1.3,  wear: 'scarf',   tint: '#4fb8e8', moves: ['foe', 'foeDive', 'charge'], score: 6000 },
   squall:   { name: 'Squall',           species: 'penguin',   body: '#4a2c3c', hp: 260, speed: 2.9, scale: 1.34, wear: 'goggles', tint: '#f07030', moves: ['foe', 'foeToss', 'slam'], score: 6000 },
+  proof:    { name: 'Baker Proof',       species: 'walrus',    body: '#d8b890', hp: 420, speed: 2.1, scale: 1.55, wear: 'captain', tint: '#f2ece0', moves: ['foe', 'foeToss', 'slam'], score: 10000, heavy: 1 },
+  soot:     { name: 'Sootwell the Sweep', species: 'cat',      body: '#2a2630', hp: 390, speed: 3.5, scale: 1.38, wear: 'scarf',   tint: '#d8502a', moves: ['foe', 'foeDive', 'charge', 'foeKick'], score: 11000 },
+  icicle:   { name: 'Stationmaster Icicle', species: 'goat',   body: '#e8f0fa', hp: 390, speed: 2.6, scale: 1.45, wear: 'captain', tint: '#2a6aa8', moves: ['foe', 'charge', 'spin'], score: 12000 },
+  rumple:   { name: 'Ringmaster Rumple', species: 'monkey',    body: '#7a3a5a', hp: 370, speed: 3.1, scale: 1.45, wear: 'jacket',  tint: '#d8282c', moves: ['foe', 'foeToss', 'spin', 'foeDive'], score: 13000, summons: ['chuck', 'hopper'] },
+  shush:    { name: 'The Head Librarian', species: 'owl',      body: '#8a8aa0', hp: 390, speed: 2.5, scale: 1.5,  wear: 'shawl',   tint: '#4a2a6a', moves: ['foe', 'slam', 'foeDive', 'foeToss'], score: 14000 },
+  thistle:  { name: 'Gardener Thistle',  species: 'frog',      body: '#3f7a38', hp: 370, speed: 2.9, scale: 1.58, wear: 'overalls', tint: '#c8962a', moves: ['foe', 'foeDive', 'slam', 'foeKick'], score: 15000 },
+  selvedge: { name: 'Countess Selvedge', species: 'bat',       body: '#3a1c4a', hp: 440, speed: 2.9, scale: 1.6,  wear: 'labcoat', tint: '#a81a5a', moves: ['foe', 'foeToss', 'foeDive', 'charge', 'spin'], score: 40000, summons: ['drone'] },
   moth:     { name: 'Dr. Mothwell',     species: 'moth',      body: '#b9a98e', hp: 620, speed: 3.0, scale: 1.55, wear: 'labcoat', tint: '#efe9da', moves: ['foe', 'foeToss', 'foeDive', 'slam', 'spin'], score: 20000, summons: ['drone', 'snip'] }
 };
 
-/* seven places, three stages each. Each segment of a stage is a list of waves. */
+/* fourteen places, three stages each. Each segment of a stage is a list of waves. */
 const w = s => s.split('|').map(a => a.trim().split(/\s+/));
 const S = (name, ...segs) => ({ name, segs: segs.map(w) });
 export const PLACES = [
@@ -117,7 +124,35 @@ export const PLACES = [
   { id: 'works', name: 'The Mothworks', sign: 'works', theme: 'works', boss: 'moth', stages: [
     S('The thread lab',   'drone gnaw prowl', 'brick chuck drone | gnaw gnaw', 'prowl prowl hopper | brick drone'),
     S('The unpicking floor', 'brick brick chuck', 'drone drone drone | gnaw prowl', 'scruff prowl gnaw | brick brick'),
-    S('The cocoon roof',  'gnaw drone prowl', 'brick brick | prowl prowl drone', 'BOSS moth') ] }
+    S('The cocoon roof',  'gnaw drone prowl', 'brick brick | prowl prowl drone', 'BOSS moth') ] },
+  { id: 'bakery', name: 'Crumble Bakehouse', sign: 'bakery', theme: 'bakery', boss: 'proof', stages: [
+    S('The shop floor',    'snip scruff snip | chuck gnaw', 'brick scruff scruff', 'chuck chuck prowl | gnaw hopper'),
+    S('The oven row',      'gnaw chuck snip', 'brick brick | snip snip hopper', 'scruff prowl chuck | gnaw gnaw'),
+    S('The great cake',    'chuck scruff gnaw', 'brick prowl | hopper chuck', 'BOSS proof') ] },
+  { id: 'roofs', name: 'Chimney Rooftops', sign: 'roofs', theme: 'roofs', boss: 'soot', stages: [
+    S('The washing lines', 'prowl prowl snip | hopper drone', 'scruff drone prowl', 'prowl hopper hopper | brick drone'),
+    S('The chimney walk',  'drone drone scruff', 'prowl prowl | gnaw drone', 'brick prowl hopper | drone drone'),
+    S('The water towers',  'prowl drone hopper', 'gnaw prowl | drone brick', 'BOSS soot') ] },
+  { id: 'frost', name: 'Frostbutton Station', sign: 'frost', theme: 'frost', boss: 'icicle', stages: [
+    S('The snowy yard',    'scruff gnaw scruff | chuck chuck', 'brick hopper gnaw', 'prowl scruff chuck | brick brick'),
+    S('The sidings',       'gnaw gnaw snip', 'brick drone | chuck chuck scruff', 'hopper prowl gnaw | brick scruff'),
+    S('The clock platform','chuck brick prowl', 'gnaw drone | scruff scruff hopper', 'BOSS icicle') ] },
+  { id: 'fair', name: 'Patchwork Funfair', sign: 'fair', theme: 'fair', boss: 'rumple', stages: [
+    S('The ticket gate',   'chuck hopper hopper | prowl snip', 'scruff chuck drone', 'brick chuck | hopper prowl gnaw'),
+    S('The stalls',        'chuck chuck drone', 'hopper gnaw | brick prowl', 'drone prowl scruff | chuck brick'),
+    S('The big top',       'hopper chuck prowl', 'brick brick | drone chuck', 'BOSS rumple') ] },
+  { id: 'library', name: 'The Hush Library', sign: 'library', theme: 'library', boss: 'shush', stages: [
+    S('The reading room',  'snip snip prowl | gnaw drone', 'scruff gnaw drone', 'brick prowl | gnaw gnaw drone'),
+    S('The tall stacks',   'drone prowl gnaw', 'brick drone | prowl hopper', 'gnaw brick chuck | drone drone'),
+    S('The round window',  'prowl gnaw drone', 'brick chuck | prowl prowl', 'BOSS shush') ] },
+  { id: 'garden', name: 'Glasshouse Gardens', sign: 'garden', theme: 'garden', boss: 'thistle', stages: [
+    S('The flower beds',   'hopper hopper snip | gnaw scruff', 'hopper chuck prowl', 'brick hopper | prowl gnaw drone'),
+    S('The palm house',    'hopper gnaw chuck', 'brick brick | hopper hopper', 'drone prowl gnaw | chuck brick'),
+    S('The fountain',      'chuck hopper drone', 'brick gnaw | prowl hopper', 'BOSS thistle') ] },
+  { id: 'palace', name: 'Selvedge Palace', sign: 'palace', theme: 'palace', boss: 'selvedge', stages: [
+    S('The long hall',     'prowl drone gnaw', 'brick brick | prowl chuck', 'drone drone prowl | brick gnaw'),
+    S('The button vault',  'gnaw brick chuck', 'drone prowl | brick scruff gnaw', 'prowl prowl drone | brick brick'),
+    S('The button throne', 'drone gnaw prowl', 'brick prowl | drone drone chuck', 'BOSS selvedge') ] }
 ];
 /* a fourth stretch for every stage, mixed from the neighbours that live there */
 for (const p of PLACES) p.stages.forEach((st, i) => {
@@ -141,10 +176,17 @@ export const PROPSET = {
   under:  ['bin', 'bench', 'vendor', 'crate', 'sign', 'keg', 'chair', 'crate', 'bin', 'barrel'],
   docks:  ['barrel', 'crate', 'barrel', 'crate', 'keg', 'sign', 'lamp', 'bench', 'bin', 'stall'],
   rig:    ['barrel', 'keg', 'crate', 'bin', 'keg', 'lamp', 'chair', 'barrel', 'vendor', 'sign'],
-  works:  ['keg', 'barrel', 'crate', 'pot', 'keg', 'chair', 'lamp', 'bin', 'vendor', 'bench']
+  works:  ['keg', 'barrel', 'crate', 'pot', 'keg', 'chair', 'lamp', 'bin', 'vendor', 'bench'],
+  bakery: ['stall', 'chair', 'barrel', 'pot', 'crate', 'keg', 'chair', 'sign', 'bin', 'stall'],
+  roofs:  ['crate', 'pot', 'barrel', 'chair', 'lamp', 'keg', 'bin', 'pot', 'bench', 'crate'],
+  frost:  ['crate', 'barrel', 'bench', 'keg', 'lamp', 'sign', 'bin', 'crate', 'vendor', 'barrel'],
+  fair:   ['stall', 'keg', 'sign', 'vendor', 'barrel', 'chair', 'stall', 'keg', 'lamp', 'bench'],
+  library:['chair', 'chair', 'crate', 'pot', 'bench', 'lamp', 'bin', 'keg', 'sign', 'chair'],
+  garden: ['pot', 'pot', 'bench', 'barrel', 'pot', 'keg', 'chair', 'sign', 'crate', 'stall'],
+  palace: ['pot', 'chair', 'keg', 'lamp', 'barrel', 'bench', 'keg', 'crate', 'vendor', 'chair']
 };
 /* something that tears across the street now and then */
-export const HAZARD = { tower: 'A runaway spool', market: 'A runaway cart', park: 'A giant ball of yarn', under: 'A luggage trolley', docks: 'A rolling cargo drum', rig: 'A loose buoy', works: 'A thread saw' };
+export const HAZARD = { tower: 'A runaway spool', market: 'A runaway cart', park: 'A giant ball of yarn', under: 'A luggage trolley', docks: 'A rolling cargo drum', rig: 'A loose buoy', works: 'A thread saw', bakery: 'A runaway rolling pin', roofs: 'A loose chimney pot', frost: 'A giant snowball', fair: 'A bumper car', library: 'A book trolley', garden: 'A runaway mower', palace: 'A giant button' };
 
 /* story panels: [speaker, line]. 'hero' is whoever you picked */
 export const STORY = {
@@ -164,6 +206,18 @@ export const STORY = {
     ['Dr. Mothwell', 'I only wanted something to eat.'],
     ['Gran Purl', 'There is a basket of odd socks at mine. You could have knocked.'],
     ['Dr. Mothwell', '... Odd ones?'],
-    ['Narrator', 'The thread was wound home by Friday. The post office wall went back on nearly straight.'] ] }
+    ['Narrator', 'The thread was wound home by Friday. The post office wall went back on nearly straight.'] ] },
+  bakery: { bg: 7, cast: ['hero', 'gran', 'proof'], lines: [['Narrator', 'Part two. On Monday, every button in Buttonbury went missing.'], ['Gran Purl', 'My whole tin. And the bakery has stopped selling button biscuits.'], ['Baker Proof', 'We are closed. The Countess ordered every one.'], ['hero', 'What countess?']] },
+  roofs: { bg: 8, cast: ['hero', 'soot'], lines: [['Baker Proof', 'She has them carried over the rooftops. Selvedge. Do not say I said.'], ['Sootwell the Sweep', 'He said. I heard him from up the chimney.']] },
+  frost: { bg: 9, cast: ['hero', 'icicle'], lines: [['hero', 'The sweep says the buttons left by train.'], ['Stationmaster Icicle', 'Trains are cancelled. On account of me.']] },
+  fair: { bg: 10, cast: ['hero', 'rumple'], lines: [['Ringmaster Rumple', 'Roll up! See the only town with no buttons! Admission, one button.'], ['hero', 'I am fresh out.'], ['Ringmaster Rumple', 'Then you are the next act.']] },
+  library: { bg: 11, cast: ['hero', 'shush'], lines: [['hero', 'Do you have a map to Selvedge Palace?'], ['The Head Librarian', 'Shhh.'], ['hero', 'Sorry. Do you have a map?'], ['The Head Librarian', 'That was louder.']] },
+  garden: { bg: 12, cast: ['hero', 'thistle'], lines: [['Gran Purl', 'The palace is past the glasshouses. Keep off the grass.'], ['Gardener Thistle', 'You did not keep off the grass.']] },
+  palace: { bg: 13, cast: ['hero', 'selvedge'], lines: [['Countess Selvedge', 'A button is wasted on a coat. Here, each one is admired.'], ['hero', 'People are holding their trousers up with string.'], ['Countess Selvedge', 'How very brave of them. Seize that toy.']] },
+  finale: { bg: 0, cast: ['hero', 'gran', 'selvedge'], lines: [
+    ['Countess Selvedge', 'Nobody ever came to see my collection. So I made it bigger.'],
+    ['Gran Purl', 'You could open on Sundays. With tea.'],
+    ['Countess Selvedge', '... Would people come?'],
+    ['Narrator', 'They did. Most of them left with all their buttons.'] ] }
 };
 export const GRAN = { name: 'Gran Purl', species: 'lamb', body: '#f2ece2', hp: 1, scale: .95, wear: 'shawl', tint: '#8a5fb0' };

@@ -69,7 +69,7 @@ opt.on(apply);
 const fog = () => { const [c, n, f] = world.look.fog, k = [.75, 1, 1.45][opt.get('dist')]; scene.fog.color.set(c); scene.fog.near = n * k; scene.fog.far = f * k; };
 
 /* ---------- a place ---------- */
-const PLACE_LIGHT = { tower: 'eve', market: 'day', park: 'night', under: 'night', docks: 'eve', rig: 'day', works: 'night' };
+const PLACE_LIGHT = { tower: 'eve', market: 'day', park: 'night', under: 'night', docks: 'eve', rig: 'day', works: 'night', bakery: 'eve', roofs: 'eve', frost: 'day', fair: 'night', library: 'night', garden: 'day', palace: 'night' };
 function load(stage) {
   if (world) { scene.remove(world.group); world.free(); scene.remove(sky); sky.geometry.dispose(); sky.material.dispose(); }
   clearActors();
@@ -134,7 +134,7 @@ function drawFx(dt) {
 const _qz = new THREE.Quaternion(), _z = new THREE.Vector3(0, 0, 1);
 
 /* ---------- the fight ---------- */
-const floorKind = () => ({ tower: 'wood', market: 'stone', park: 'soft', under: 'stone', docks: 'wood', rig: 'metal', works: 'metal' })[G.S.place.id];
+const floorKind = () => ({ tower: 'wood', market: 'stone', park: 'soft', under: 'stone', docks: 'wood', rig: 'metal', works: 'metal', bakery: 'wood', roofs: 'stone', frost: 'soft', fair: 'soft', library: 'wood', garden: 'stone', palace: 'wood' })[G.S.place.id];
 const heard = { boss: 'A boss arrives', boom: 'A keg bursts', windup: 'A foe winds up', go: 'The way is open', break: 'Something breaks', take: 'Picked up', heal: 'Snack eaten', slam: 'The ground shakes', summon: 'More are called', clear: 'Stage cleared' };
 function events() {
   for (const e of G.events) {
@@ -199,7 +199,7 @@ function actors(dt) {
   const h = G.haz;
   if (h) {
     if (h.warn > 0) { const w = put('hw', () => warnMesh(HALF * 2), 0, 0, h.z); w.visible = opt.get('flash') ? true : (clock * 8 | 0) % 2 === 0; w.scale.x = h.dir; }
-    else { const o = put('ho', () => { const g = new THREE.Group(); g.add(hazardMesh(G.S.place.id)); return g; }, h.x, .68, h.z); const c = o.children[0]; if (G.S.place.id === 'market' || G.S.place.id === 'under') { c.position.y = Math.abs(Math.sin(clock * 14)) * .05; c.rotation.y = h.dir > 0 ? 0 : Math.PI; } else c.rotation.z = -h.x / .65; if (state === 'play' && Math.random() < .6) burst(h.x - h.dir * .5, .1, h.z, 1, '#d8ccb8', false, .5); }
+    else { const o = put('ho', () => { const g = new THREE.Group(); g.add(hazardMesh(G.S.place.id)); return g; }, h.x, .68, h.z); const c = o.children[0]; if (['market', 'under', 'fair', 'library', 'garden'].includes(G.S.place.id)) { c.position.y = Math.abs(Math.sin(clock * 14)) * .05; c.rotation.y = h.dir > 0 ? 0 : Math.PI; } else c.rotation.z = -h.x / .65; if (state === 'play' && Math.random() < .6) burst(h.x - h.dir * .5, .1, h.z, 1, '#d8ccb8', false, .5); }
   }
   for (const it of G.items) { const w = WEAPONS[it.kind]; if (w && w.prop) { put('i' + it.id, () => propMesh(it.kind, G.S.pi), it.x, 0, it.z); continue; } const m = put('i' + it.id, () => { if (!w) return treatMesh(it.kind); const g = new THREE.Group(); const inner = weaponOf(it.kind); inner.rotation.z = Math.PI / 2; inner.position.x = it.kind === 'yarn' || it.kind === 'blaster' ? 0 : -.6; g.add(inner); return g; }, it.x, w ? .25 : .12 + Math.sin(clock * 3 + it.id) * .06, it.z); if (!w) m.rotation.y = clock * 1.6; else m.rotation.y = it.id; }
   for (const s of G.shots) { if (s.kind === 'obj') { const m = put('s' + s.id, () => { const g = new THREE.Group(), o = propMesh(s.obj, G.S.pi); o.position.y = -.45; g.add(o); return g; }, s.x, s.y, s.z); m.rotation.set(clock * 9 * Math.cos(Math.atan2(s.vx, s.vz)), 0, -clock * 9 * Math.sin(Math.atan2(s.vx, s.vz))); continue; } const m = put('s' + s.id, () => shotMesh(s.kind), s.x, s.y, s.z); m.rotation.y = Math.atan2(s.vx, s.vz); if (s.kind !== 'button') m.rotation.x = clock * 9; }
@@ -291,7 +291,7 @@ function story(parts, then) {
     const P = parts[k];
     transition(PLACES[P.bg].sign, PLACE_LIGHT[PLACES[P.bg].id], () => {
       G = null; load(STAGES[P.bg * 3]); const cast = P.cast.map((c, i) => ({ key: c, D: who(c), a: { id: 'st' + i, x: i ? 1.5 + (i - 1) * 1.5 : -1.6, y: 0, z: -4.6 - (i > 1 ? .5 : 0), face: i ? -.7 : .7, st: 'idle', t: 0, walk: 0 } }));
-      st = { P, cast, i: -1, chars: 0, then: () => { st = null; if (++k < parts.length) open(); else then(); }, t: 0 }; state = 'story'; $('story').hidden = false; $('hud').hidden = true; Snd.music(P === STORY.ending ? 'win' : PLACES[P.bg].theme); Snd.ambience(PLACES[P.bg].id); nextLine();
+      st = { P, cast, i: -1, chars: 0, then: () => { st = null; if (++k < parts.length) open(); else then(); }, t: 0 }; state = 'story'; $('story').hidden = false; $('hud').hidden = true; Snd.music(P === STORY.ending || P === STORY.finale ? 'win' : PLACES[P.bg].theme); Snd.ambience(PLACES[P.bg].id); nextLine();
     });
   };
   open();
@@ -333,6 +333,7 @@ function atTitle() {
 }
 function saved() { try { const s = JSON.parse(disk.get('save') || 'null'); return s && s.v === 1 && s.stage >= 0 && s.stage < STAGES.length ? s : null; } catch (e) { return null; } }
 const unlocked = () => Math.min(STAGES.length, Math.max(1, +disk.get('unlocked') || 1));
+const PART2 = 21;
 function save() { disk.set('save', JSON.stringify({ v: 1, stage: run.stage, heroes: run.heroes, difficulty: run.difficulty, score: run.score, hp: run.hp, continues: run.continues })); if (run.stage + 1 > unlocked()) disk.set('unlocked', run.stage + 1); }
 function mainMenu() {
   state = 'menu'; G = null; document.body.classList.add('menu'); $('hud').hidden = true; touchShow(); if (stageSet !== 3) setStage(3, ['juno', 'pip', 'bruno', 'tilda']); Snd.music('title');
@@ -365,7 +366,7 @@ function stageSelect() {
   PLACES.forEach((p, i) => items.push({ label: p.name, val: () => (sel[i] + 1) + '. ' + p.stages[sel[i]].name, step: d => { const max = Math.min(3, u - i * 3); if (max > 0) sel[i] = (sel[i] + d + max) % max; }, off: u <= i * 3, about: u <= i * 3 ? 'Not reached yet.' : 'Left and right picks the stage, then choose.', act: () => { const s = saved(), stage = i * 3 + sel[i]; run = { heroes: s ? s.heroes : ['pip'], difficulty: s ? s.difficulty : 'normal', stage, score: [], hp: [], continues: undefined }; playStage(false); } }));
   show({ cls: 'side wide', title: 'Stage select', back: mainMenu, items });
 }
-const sel = [0, 0, 0, 0, 0, 0, 0];
+const sel = PLACES.map(() => 0);
 const MOVELIST = [['attack', 'Punch. Press three times for a combo. Also picks up and uses tools.'], ['kick', 'Kick. In the air it becomes a flying kick.'], ['jump', 'Jump.'], ['grab', 'Grab a foe, then Punch to bump or Kick to throw. Or lift a chair, crate, barrel and more: Punch to swing or throw it. Also drops what you hold.'], ['special', 'Spin attack. Clears a space, costs a little health.'], ['pause', 'Pause.']];
 function howTo(back) {
   show({ cls: 'mid wide', title: 'How to play', back, items: [{ label: 'Done', act: back }], body: b => {
@@ -443,10 +444,10 @@ function leave() { show(null); transition('stitch', 'day', () => { stageSet = -1
 function results() {
   state = 'results'; touchShow(); $('hud').hidden = true;
   run.score = G.players.map(p => p.score); run.hp = G.players.map(p => Math.min(p.max, p.hp + p.max * .35)); run.continues = G.continues;
-  const S = G.S, lastStage = run.stage >= STAGES.length - 1, broken = G.broken, bonus = broken * 250, players = G.players;
+  const S = G.S, lastStage = run.stage >= STAGES.length - 1, broken = G.broken, bonus = broken * 100, players = G.players;
   const best = Math.max(...run.score); if (best > +(disk.get('best') || 0)) disk.set('best', best);
   run.stage = Math.min(STAGES.length - 1, run.stage + 1); if (!lastStage) save(); else disk.del('save');
-  show({ cls: 'mid', sign: 'clear', title: 'Stage clear', back: null, items: [{ label: lastStage ? 'See the ending' : 'Onward', first: true, act: () => { if (lastStage) story([STORY.ending], () => transition('logo', 'eve', () => { stageSet = -1; atTitle(); credits(atTitle); })); else playStage(true); } }, ...(lastStage ? [] : [{ label: 'Leave for the title', act: leave }])], body: b => {
+  show({ cls: 'mid', sign: 'clear', title: 'Stage clear', back: null, items: [{ label: lastStage ? 'See the ending' : 'Onward', first: true, act: () => { if (lastStage) story([STORY.finale], () => transition('logo', 'eve', () => { stageSet = -1; atTitle(); credits(atTitle); })); else if (run.stage === PART2) story([STORY.ending], () => playStage(true)); else playStage(true); } }, ...(lastStage ? [] : [{ label: 'Leave for the title', act: leave }])], body: b => {
     el('p', '', S.place.name + ': ' + S.name, b);
     const row = (a, v) => { const r = el('div', 'tally', null, b); el('span', '', a, r); el('b', '', v, r); };
     row('Destruction bonus', broken + ' x 250 = ' + bonus); players.forEach(p => row(p.H.name, p.score)); row('Continues left', G.continues);

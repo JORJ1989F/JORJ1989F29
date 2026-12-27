@@ -10,7 +10,7 @@ shared, and nothing else: the name, town, toys, enemies, story, stages, art, mus
 Sewn toys in a sewn town. Felt, linen, painted wood and brass buttons. Each place has its own hour and colour.
 Menus are linen cards with red stitching, in the style of a late-1990s console game.
 
-## Stages (21)
+## Stages (42)
 
 | No | Place | Stage | Stretches | Boss |
 | --- | --- | --- | --- | --- |
@@ -35,6 +35,27 @@ Menus are linen cards with red stitching, in the style of a late-1990s console g
 | 19 | The Mothworks | The thread lab | 4 |  |
 | 20 | The Mothworks | The unpicking floor | 4 |  |
 | 21 | The Mothworks | The cocoon roof | 4 | Dr. Mothwell |
+| 22 | Crumble Bakehouse | The shop floor | 4 |  |
+| 23 | Crumble Bakehouse | The oven row | 4 |  |
+| 24 | Crumble Bakehouse | The great cake | 4 | Baker Proof |
+| 25 | Chimney Rooftops | The washing lines | 4 |  |
+| 26 | Chimney Rooftops | The chimney walk | 4 |  |
+| 27 | Chimney Rooftops | The water towers | 4 | Sootwell the Sweep |
+| 28 | Frostbutton Station | The snowy yard | 4 |  |
+| 29 | Frostbutton Station | The sidings | 4 |  |
+| 30 | Frostbutton Station | The clock platform | 4 | Stationmaster Icicle |
+| 31 | Patchwork Funfair | The ticket gate | 4 |  |
+| 32 | Patchwork Funfair | The stalls | 4 |  |
+| 33 | Patchwork Funfair | The big top | 4 | Ringmaster Rumple |
+| 34 | The Hush Library | The reading room | 4 |  |
+| 35 | The Hush Library | The tall stacks | 4 |  |
+| 36 | The Hush Library | The round window | 4 | The Head Librarian |
+| 37 | Glasshouse Gardens | The flower beds | 4 |  |
+| 38 | Glasshouse Gardens | The palm house | 4 |  |
+| 39 | Glasshouse Gardens | The fountain | 4 | Gardener Thistle |
+| 40 | Selvedge Palace | The long hall | 4 |  |
+| 41 | Selvedge Palace | The button vault | 4 |  |
+| 42 | Selvedge Palace | The button throne | 4 | Countess Selvedge |
 
 ## Light plan
 
@@ -47,6 +68,13 @@ Menus are linen cards with red stitching, in the style of a late-1990s console g
 | 13 to 15 | Ribbon Docks | Sunset | Quay lamps and lantern lines | Low orange sun, violet shade | the cranes |
 | 16 to 18 | Thimble Rig | Overcast sea day | Deck lamps and beacon | Flat cool light | windmills and the pump house |
 | 19 to 21 | The Mothworks | Night laboratory | Glowing vats and the cocoon | Violet ambient, teal and pink accents | the giant cocoon |
+| 22 to 24 | Crumble Bakehouse | Early morning baking | Ovens and hanging lamps | Warm low sun | the three-tier cake |
+| 25 to 27 | Chimney Rooftops | Sunset | Roof lamps | Orange sun, violet shade | water towers and a button sun |
+| 28 to 30 | Frostbutton Station | Snowy day | Station lamps | Pale winter sun | the clock platform |
+| 31 to 33 | Patchwork Funfair | Night | Stall bulbs and strings | Violet moon | the big top and two wheels |
+| 34 to 36 | The Hush Library | Evening indoors | Reading lamps | Warm lamp light | the round window |
+| 37 to 39 | Glasshouse Gardens | Bright noon | Garden lamps | High sun | the fountain |
+| 40 to 42 | Selvedge Palace | Night court | Candles and coloured lamps | Pink and violet | the button throne |
 
 Within a place the three stages move the sun: the second lights from the other side, the third from behind.
 
@@ -255,3 +283,11 @@ Asked for: more going on in every place, and props that can be destroyed or used
 - Each place has a street hazard with a warning first (it does not hurt players on Gentle).
 - Moving scenery and onlookers in all seven places.
 - On-screen button reminders, and a label when something can be lifted or picked up.
+
+## Update, 26 December 2026: twice the levels
+
+- 21 stages became 42: a second part with seven new places of three stages each, so the first 21 keep their numbers and saved games still work.
+- New places: Crumble Bakehouse, Chimney Rooftops, Frostbutton Station, Patchwork Funfair, The Hush Library, Glasshouse Gardens, Selvedge Palace.
+- Each has its own scenery, light, moving background, hazard, props, music, stitched sign, short story scene and boss.
+- Seven new bosses, the last being Countess Selvedge, and a new final ending. The first ending now leads into part two.
+- The enemies in the new stages are the same eight kinds as before, in new mixes.

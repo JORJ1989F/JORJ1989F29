@@ -6,7 +6,7 @@ Produced by Jack Orville Rose Jr.
 
 | Group | Verified | Share | Can't test |
 | --- | --- | --- | --- |
-| Stages | 21 of 21 | 100% | 0 |
+| Stages | 42 of 42 | 100% | 0 |
 | Toys, enemies and bosses | 20 of 20 | 100% | 0 |
 | Moves and weapons | 11 of 11 | 100% | 0 |
 | Modes and difficulty | 5 of 5 | 100% | 0 |
@@ -152,3 +152,10 @@ There is no original game to compare with, so the list is built from this game's
 - Script: the eight liftable things were each lifted and thrown or swung into an enemy; lamp post, stall and vending machine broke and dropped items; a row of three kegs chain-burst.
 - Browser: all 21 stages loaded and played through their stretches with no errors. Lift and throw checked with real key presses.
 - Not checked: frame rate with the extra scenery on a real graphics card or phone.
+
+## Update, 26 December 2026: 42 stages
+
+- Test script: all 42 stages clear on Gentle with all four toys, and on Standard with all but one run: with the bear on stage 30 the script wedged itself behind a vending machine (it can be walked around or smashed). On Tough the script fails some late stages with Pip and Juno (it does not dodge or use props).
+- Browser: all 21 new stages loaded and played through their stretches with no errors. The handover from stage 21 to 22 and the final ending were stepped through.
+- Not tested: a full playthrough by a person, frame rate on real hardware, a real phone, iPad or controller, and listening to the new music.
+- The stage table earlier in this file lists the first 21; the second 21 are in REMASTER.md.

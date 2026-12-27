@@ -148,3 +148,6 @@ body.motion .row,body.motion .go,body.motion .title .row{animation:none;transfor
 .keys{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:14px;white-space:nowrap;background:rgba(251,243,226,.93);color:#3a1c12;border-radius:999px;padding:6px 16px;font:800 14px/24px "LT Nunito",sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.4)}
 .keys span{display:flex;align-items:center;gap:6px}
 body.portrait .keys{display:none} body.short .keys{font-size:12px;gap:9px;padding:3px 10px}
+#hud:has(.bossbar:not([hidden])) .keys{display:none}
+body.short .keys{bottom:28px}
+body.portrait .row.value{gap:8px;padding:3px 8px} body.portrait .row.value .lab{font-size:.95em;flex:0 1 40%} body.portrait .row.value .val{flex:1 1 60%;justify-content:space-between;gap:4px;min-width:0} body.portrait .row.value .val b{white-space:normal;min-width:0;font-size:.92em;line-height:1.2}

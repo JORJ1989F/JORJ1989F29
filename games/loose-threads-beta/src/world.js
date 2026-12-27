@@ -1,7 +1,8 @@
-/* Loose Threads Beta: the seven places. Each has its own ground, walls, landmark, horizon and light.
+/* Loose Threads Beta: the first seven places (seven more are in places2.js). Each has its own ground, walls, landmark, horizon and light.
    Produced by Jack Orville Rose Jr. */
 import { THREE, B, mat, glow, col, rng, U, TAU } from '../gfx/kit.js';
 import { SEG, HALF } from './fight.js';
+import { BUILD, LOOK2 } from './places2.js';
 const PI = Math.PI, T = (n, o = {}) => mat(n, Object.assign({ snow: 0, wet: 0, wear: .18 }, o));
 const P = () => ({
   brick: T('brick', { uv: 2.2 }), planks: T('planks', { uv: 2 }), stone: T('stone', { uv: 2.6 }), plaster: T('plaster', { uv: 2.6 }), cobble: T('g_cobble', { uv: 2.4, fade: 0 }), grass: T('g_grass', { uv: 2.6, fade: 0 }),
@@ -140,6 +141,8 @@ export function buildStage(stage, density = 1) {
     if (si === 2) { for (let z = -3; z > z1; z -= 3.2) for (const s of [-1, 1]) { box(m.paint, .7, 2.6, 2.6, s * (W + .55), 0, z, { c: '#5a7078' }); for (let y = .7; y < 2.2; y += .55) button(s * (W + .15), y, z + rr(-.8, .8), .18, pick(['#c0453a', '#e8b820', '#3a8a68']), { rz: PI / 2, mid: 1 }); } pipes(-W + .15, 3.2, '#c0603a'); pipes(W - .15, 3.5, '#4a8a9a'); for (let z = -2; z > z1; z -= 8) { barrel(W - .4, z, '#c0453a'); box(m.lit, .2, .2, .2, -W + .1, 2.9, z, { c: '#ff7030' }); lamps.push([-W + .6, 2.8, z, '#ff9a4a', 12, 8]); } }
     else for (let z = -4; z > z1; z -= 9) { const s = R() < .5 ? -1 : 1; barrel(s * (W - .4), z, '#c0453a'); barrel(s * (W - .42), z - .85, '#3a6a9a'); lamp(-s * (W - .4), z - 4, 2.8, '#ff9a4a', '#d8601a'); }
     box(m.paint, 7, 4, 3, 0, 0, z1 - 2.2, { c: '#d8d8d0' }); box(m.paint, 7.4, .3, 3.4, 0, 4, z1 - 2.2, { c: '#d8601a' }); for (let x = -2.4; x <= 2.4; x += 1.2) box(m.lit, .7, .7, .05, x, 2.3, z1 - .68, { c: '#ffd890' }); box(m.metal, 1.6, 2, .1, 0, 0, z1 - .68, { c: '#8a3a2a' }); cyl(m.paint, .3, .5, 6, 2.6, 4, z1 - 2.4, { c: '#d8601a' }); sph(m.lit, .35, 2.6, 10.3, z1 - 2.4, { c: '#ff8a30' });
+  } else if (BUILD[id]) {
+    BUILD[id]({ m, b, box, cyl, sph, floor, litter, button, thread, lamp, crate, barrel, bush, tree, house, rail, pipes, spool, bunting, skyline, gate, lamps, movers, R, rr, pick, some, W, z0, z1, L, si, n });
   } else { /* the Mothworks */
     floor(si === 2 ? m.linen : m.slate, m.metal, ['#c4b4d8', '#b8a4bc', '#d8c8d0'][si], '#4a3a60', 1.8); litter(['#66f0d8', '#d878c0', '#f2c23e'], 70);
     for (const s of [-1, 1]) for (let z = z0 - 1.5; z > z1; z -= 3) {
@@ -154,14 +157,16 @@ export function buildStage(stage, density = 1) {
     for (let i = 0; i < some(70); i++) sph(m.lit, .05, rr(-18, 18), rr(3, 14), z1 - rr(8, 22), { c: '#e8d8ff', seg: 6 });
     skyline('#1c1030', '#2a1840', true, z1 - 22);
   }
-  if (id === 'tower' || id === 'under') { /* indoors: a skirting beyond the walls so no edge of the world shows */ box(m.paint, 12, .2, L + 30, -(W + 7), -1, -L / 2, { c: '#14100e', r: 0 }); box(m.paint, 12, .2, L + 30, W + 7, -1, -L / 2, { c: '#14100e', r: 0 }); }
+  if (id === 'tower' || id === 'under' || id === 'bakery' || id === 'library' || id === 'palace') { /* indoors: a skirting beyond the walls so no edge of the world shows */ box(m.paint, 12, .2, L + 30, -(W + 7), -1, -L / 2, { c: '#14100e', r: 0 }); box(m.paint, 12, .2, L + 30, W + 7, -1, -L / 2, { c: '#14100e', r: 0 }); }
   else if (id === 'market' || id === 'park' || id === 'works') box(id === 'park' ? m.grass : id === 'market' ? m.cobble : m.slate, 90, .3, L + 90, 0, -.72, -L / 2 - 10, { c: id === 'park' ? '#2f5038' : id === 'market' ? '#8a8478' : '#241830', r: 0 });
+  const under = { roofs: ['slate', '#2a1c30', -4], frost: ['stone', '#dce8f4', -.72], fair: ['dirt', '#3a2440', -.72], garden: ['grass', '#4a7a3a', -.72] }[id];
+  if (under) box(m[under[0]], 90, .3, L + 90, 0, under[2], -L / 2 - 10, { c: under[1], r: 0 });
   /* behind the start */
   if (id !== 'rig' && id !== 'docks') for (const s of [-1, 1]) box(m.brick, 3, 1.4, .6, s * (W - .8), 0, z0 + .2, { c: '#8a6a5a' });
 
   const proto = b.proto(), group = new THREE.Group();
   for (const q of proto.parts) { const mesh = new THREE.Mesh(q.geo, q.mat); mesh.castShadow = !q.mat.transparent && !q.mat.isMeshBasicMaterial; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; group.add(mesh); }
-  const look = Object.assign({}, LOOK[id]); const [sc, si0, d] = look.sun; const dir = d.slice(); if (si === 1) { dir[0] *= -1; dir[1] *= 1.3; } if (si === 2) { dir[1] *= .65; dir[2] = -Math.abs(dir[2]) - 2; } look.sun = [sc, si0 * (si === 2 ? 1.1 : 1), dir]; look.exp *= si === 2 ? .96 : si === 1 ? 1.03 : 1;
+  const look = Object.assign({}, LOOK[id] || LOOK2[id]); const [sc, si0, d] = look.sun; const dir = d.slice(); if (si === 1) { dir[0] *= -1; dir[1] *= 1.3; } if (si === 2) { dir[1] *= .65; dir[2] = -Math.abs(dir[2]) - 2; } look.sun = [sc, si0 * (si === 2 ? 1.1 : 1), dir]; look.exp *= si === 2 ? .96 : si === 1 ? 1.03 : 1;
   return { group, lamps, movers, look, free() { group.traverse(o => o.geometry && o.geometry.dispose()); } };
 }
 

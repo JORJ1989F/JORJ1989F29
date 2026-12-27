@@ -94,6 +94,13 @@ export const SONGS = {
   docks:  { name: 'Ribbon Quay', bpm: 104, root: 58, minor: 0, prog: [[0, 4, 5, 3], [0, 3, 4, 4]], seed: 67, swing: .3 },
   rig:    { name: 'High Water', bpm: 128, root: 54, minor: 1, prog: [[0, 6, 5, 4], [0, 2, 6, 4]], seed: 71, swing: 0 },
   works:  { name: 'The Unpicking', bpm: 118, root: 50, minor: 1, prog: [[0, 1, 0, 6], [5, 4, 1, 4]], seed: 83, swing: .05 },
+  bakery: { name: 'Proving Time', bpm: 116, root: 60, minor: 0, prog: [[0, 3, 1, 4], [5, 3, 4, 0]], seed: 131, swing: .28 },
+  roofs:  { name: 'Over the Chimneys', bpm: 126, root: 57, minor: 1, prog: [[0, 6, 3, 4], [5, 6, 0, 4]], seed: 137, swing: .15 },
+  frost:  { name: 'Delayed by Snow', bpm: 100, root: 64, minor: 0, prog: [[0, 2, 3, 4], [3, 0, 1, 4]], seed: 139, swing: .05 },
+  fair:   { name: 'Roll Up', bpm: 138, root: 55, minor: 0, prog: [[0, 4, 0, 4], [3, 0, 4, 0]], seed: 149, swing: .22 },
+  library:{ name: 'Quiet, Please', bpm: 92, root: 53, minor: 1, prog: [[0, 3, 6, 2], [5, 1, 4, 0]], seed: 151, swing: .3 },
+  garden: { name: 'Keep Off the Grass', bpm: 108, root: 65, minor: 0, prog: [[0, 5, 1, 4], [0, 2, 3, 4]], seed: 157, swing: .18 },
+  palace: { name: 'The Countess Receives', bpm: 122, root: 51, minor: 1, prog: [[0, 5, 1, 4], [3, 6, 4, 0]], seed: 163, swing: 0 },
   boss:   { name: 'Big Trouble, Small Stitches', bpm: 144, root: 52, minor: 1, prog: [[0, 5, 6, 4], [0, 1, 5, 4]], seed: 97, swing: 0 },
   win:    { name: 'Back Together', bpm: 92, root: 60, minor: 0, prog: [[0, 3, 4, 0], [5, 3, 4, 0]], seed: 101, swing: .1 },
   credits:{ name: 'Odd Socks', bpm: 100, root: 65, minor: 0, prog: [[0, 2, 3, 4], [5, 1, 4, 0]], seed: 113, swing: .18 },
@@ -111,7 +118,7 @@ export const playing = () => song && song.name;
 export const intensity = v => { heat = v; };
 export function ambience(place) {
   if (amb) { try { amb.s.stop(); } catch (e) { /* stopped */ } clearInterval(amb.i); amb = null; }
-  if (!C || !place) return; const K = { tower: [180, .05, 1200], market: [500, .09, 2100], park: [300, .06, 3900], under: [110, .14, 800], docks: [380, .12, 1500], rig: [260, .17, 600], works: [150, .11, 2600] }[place];
+  if (!C || !place) return; const K = { tower: [180, .05, 1200], market: [500, .09, 2100], park: [300, .06, 3900], under: [110, .14, 800], docks: [380, .12, 1500], rig: [260, .17, 600], works: [150, .11, 2600], bakery: [210, .08, 1000], roofs: [330, .12, 1400], frost: [240, .15, 900], fair: [520, .1, 2300], library: [160, .035, 700], garden: [420, .06, 4200], palace: [130, .09, 1700] }[place];
   const s = C.createBufferSource(), f = C.createBiquadFilter(), g = C.createGain(); s.buffer = noise; s.loop = true; f.type = 'lowpass'; f.frequency.value = K[0]; g.gain.value = K[1]; s.connect(f); f.connect(g); g.connect(buses.amb); s.start();
   amb = { s, i: setInterval(() => { if (C.state === 'running' && !paused && Math.random() < .5) { const t = C.currentTime; for (let i = 0; i < (place === 'park' ? 3 : 1); i++) tone('amb', K[2] * (.9 + Math.random() * .25), t + i * .11, place === 'under' ? .5 : .09, { type: 'sine', g: .05, x: Math.random() * 2 - 1, slide: place === 'docks' ? .7 : 1 }); } }, 2300) };
 }
