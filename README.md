@@ -17,3 +17,10 @@ Post, the storybook role-playing adventure, and Farm, built on Post's engine, re
 - Play Farm Beta: https://jorj1989f.github.io/JORJ1989F29/games/farm-beta/ (it uses Post Beta's plush cast and music from `games/post-beta/`)
 - The two bring their own copy of the library's shared scripts in `games/shared-post/`, so Loose Threads Beta's `games/shared/` is left as it is.
 - Their design records are `games/post-beta/REMASTER.md` and `games/farm-beta/REMASTER.md`. The originals are unchanged in JORJ1989F03.
+
+## Stuffing Showdown Beta
+
+Plush toys fight over the Golden Whisk in 109 kitchens. A Beta of Stuffing Showdown that is live while it is being built. Produced by Jack Orville Rose Jr.
+
+- Play: https://jorj1989f.github.io/JORJ1989F29/games/stuffing-showdown-beta/
+- What is done and what is not: `games/stuffing-showdown-beta/COMPLETENESS.md`. Build tools: `tools/stuffing-showdown-beta/`. The first game is unchanged in JORJ1989F05.

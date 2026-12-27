@@ -1,0 +1,9 @@
+// Produced by Jack Orville Rose Jr. No two tunes or rooms may start alike, and every loop must last 90 seconds.
+import fs from 'fs';globalThis.window=globalThis;new Function(fs.readFileSync('/home/claude/jorj1989f29/games/stuffing-showdown-beta/js/audio.js','utf8'))();
+const {TH,RM,compose}=SSAudio.parts,sig=(c,k)=>c.bars.slice(0,8).flatMap((b,i)=>b.ev.filter(e=>e[6]==='La').map(e=>i+':'+e[0].toFixed(2)+':'+(e[2]-(k?c.key:0)))).join();
+const s={};let dup=0,min=1e9;for(const k in TH){const c=compose(k),q=sig(c,1);if(s[q])console.log('SAME',k,s[q]),dup++;s[q]=k;if(!TH[k].once)min=Math.min(min,c.secs)}console.log('themes',Object.keys(TH).length,'same start',dup,'shortest loop',min.toFixed(1));
+const t={};min=1e9;let who;const S=[];for(const r in RM){const f=RM[r].split(' ')[0],c=compose(f,r),q=c.id+sig(c)+c.bars[0].ev.map(e=>e[1]).join()+Math.round(c.bpm);if(t[q])console.log('SAME ROOM',r,t[q]);t[q]=r;if(c.secs<min)min=c.secs,who=r;S.push([r,f,c.key,c.bpm,RM[r].split(/\s+/)[3].split(',')[0]])}console.log('rooms',S.length,'shortest loop',min.toFixed(1),who);
+for(let i=1;i<S.length;i++)if(S[i][1]===S[i-1][1])console.log('next to each other, same family:',S[i-1].join(' '),'|',S[i].join(' '));
+let out=0;const IN=SSAudio.parts.IN,oo={};for(const r in RM){const c=compose(RM[r].split(' ')[0],r);for(const b of c.bars)for(const e of b.ev)if(e[2]&&(e[2]<IN[e[1]].lo-5||e[2]>IN[e[1]].hi+4))out++,oo[e[1]]=(oo[e[1]]||0)+1}console.log('notes far out of range',out,oo);
+const fam={};S.forEach(x=>(fam[x[1]]=fam[x[1]]||[]).push(x[0]));for(const f in fam)console.log(f,fam[f].length,fam[f].join(' '));
+const bk=SSAudio.BEDS.length;console.log('beds',bk,'different room mixes',new Set(Object.values(RM).map(x=>x.split('|')[1])).size,'tracks',SSAudio.TRACKS.length,'effects',SSAudio.EFFECTS.length,'settings',SSAudio.SETTINGS.length);

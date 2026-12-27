@@ -1,0 +1,9 @@
+// Produced by Jack Orville Rose Jr. Last check: whole loops plus 8 s past the join, loudest case, and every effect.
+import {pool,f} from './run.mjs';import fs from 'fs';globalThis.window=globalThis;new Function(fs.readFileSync('/home/claude/jorj1989f29/games/stuffing-showdown-beta/js/audio.js','utf8'))();
+const {TH,FX,compose}=SSAudio.parts,W=process.argv[2];
+if(W==='themes'){const ks=Object.keys(TH),J=[],M=[];for(const k of ks){const c=compose(k);J.push({theme:k,level:TH[k].lv??1,dur:c.secs+(TH[k].once?.3:8),wrap:c.secs});M.push([k,c])}
+ const r=await pool(J);const rows=r.map((x,i)=>({k:M[i][0],n:TH[M[i][0]].n,f:TH[M[i][0]].f,bpm:TH[M[i][0]].bpm,s:M[i][1].secs,...x}));fs.writeFileSync('final.json',JSON.stringify(rows));for(const x of rows)console.log(x.k.padEnd(10),x.n.padEnd(27),f(x.s,0)+'s','I',f(x.I),'tp',f(x.tp),'gap',x.gap,x.err||'')}
+if(W==='loud'){const all={master:1,music:1,sfx:1,voiceVol:1,ambVol:1,uiVol:1,stepVol:1,crowdVol:1,warnVol:1.5,hitBass:1,reverb:1.5},ns=Object.keys(FX);const fx=Array.from({length:90},(_,i)=>({t:.5+i*.12,n:ns[i*7%ns.length]}));
+ const J=[{theme:'boss4',level:3,lift:1,bed:'stormdeck',fx,dur:13,set:all},{theme:'boss2',level:3,lift:1,bed:'lavalake',fx,dur:13,set:{...all,bass:1,treble:1,limiter:false}},{theme:'ember',level:3,lift:1,bed:'volcano',fx,dur:13,set:{...all,dynamics:'night'}},{theme:'castle',level:2,bed:'castle',fx,dur:13,set:{...all,dynamics:'full'}},{theme:'home',level:1,bed:'c0',fx:fx.filter((_,i)=>i%3===0),dur:13}];
+ (await pool(J)).forEach((x,i)=>console.log(['all sliders at top, boss4 + storm','limiter off, bass and treble up','night','full','normal settings, home + fight'][i].padEnd(36),x.err||`I ${f(x.I)} true peak ${f(x.tp)}`))}
+if(W==='fx'){const ns=Object.keys(FX),r=await pool(ns.map(n=>({fx:[{t:.2,n}],dur:2.6})));console.log(ns.map((n,i)=>`${n} ${f(r[i].e100)}/${f(r[i].tp)}`).join('  '))}
