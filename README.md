@@ -8,3 +8,12 @@ Play: https://jorj1989f.github.io/JORJ1989F29/games/loose-threads-beta/
 
 The design record is `games/loose-threads-beta/REMASTER.md`, the check list is `COMPLETENESS.md` beside it, and
 the licences are in `LICENSES.txt`.
+
+## Post Beta and Farm Beta
+
+Post, the storybook role-playing adventure, and Farm, built on Post's engine, remastered as Betas with a cast of plush animals. They are also kept in JORJ1989A/stage_post, and each upgrade lands in both places. Produced by Jack Orville Rose Jr.
+
+- Play Post Beta: https://jorj1989f.github.io/JORJ1989F29/games/post-beta/
+- Play Farm Beta: https://jorj1989f.github.io/JORJ1989F29/games/farm-beta/ (it uses Post Beta's plush cast and music from `games/post-beta/`)
+- The two bring their own copy of the library's shared scripts in `games/shared-post/`, so Loose Threads Beta's `games/shared/` is left as it is.
+- Their design records are `games/post-beta/REMASTER.md` and `games/farm-beta/REMASTER.md`. The originals are unchanged in JORJ1989F03.
