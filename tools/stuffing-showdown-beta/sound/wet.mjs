@@ -1,0 +1,1 @@
+import {pool,f} from './run.mjs';const J=['home','castle','ember','diner','orbit'].flatMap(k=>[{theme:k,level:1,dur:12},{theme:k,level:1,dur:12,wet:1}]);const r=await pool(J);r.forEach((x,i)=>console.log(J[i].theme,J[i].wet?'wet':'all',f(x.I)));

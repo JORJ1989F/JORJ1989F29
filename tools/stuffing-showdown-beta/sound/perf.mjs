@@ -1,0 +1,2 @@
+import {pool,f,wav} from './run.mjs';for(const j of [{theme:'boss4',level:3,lift:1,bed:'stormdeck',dur:20},{theme:'home',level:1,bed:'c0',dur:20},{bed:'c0',dur:20}]){const [r]=await pool([j],1);console.log(j.theme||'bed only',(r.ms/1000).toFixed(2)+'s of work for 20 s of sound')}
+const ks=['home','candy','diner','boss4','frost','castle','souk'],r=await pool(ks.map(k=>({theme:k,level:1,dur:30,pcm:1})));ks.forEach((k,i)=>wav('w_'+k+'.wav',r[i].pcm));

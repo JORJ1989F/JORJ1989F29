@@ -1,0 +1,3 @@
+// Produced by Jack Orville Rose Jr. Tiny local file server for the sound tests only.
+import http from 'http';import fs from 'fs';import path from 'path';const R='/home/claude';
+http.createServer((q,s)=>{const f=path.normalize(R+decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(R)||!fs.existsSync(f)||!fs.statSync(f).isFile()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':{'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json'}[path.extname(f)]||'application/octet-stream','content-length':fs.statSync(f).size,'cache-control':'no-store'});fs.createReadStream(f).pipe(s)}).listen(8137,'127.0.0.1');

@@ -1,0 +1,3 @@
+import {pool,f,wav} from './run.mjs';
+const J=[{play:['menu'],dur:30},{play:['match','c0'],dur:30,level:0},{play:['match','c0'],dur:30,level:1,pcm:1},{play:['match','c0'],dur:30,level:2},{play:['match','c0'],dur:30,level:3,lift:1},{bed:'c0',dur:30},{bed:'storm',dur:30},{fx:[{t:1,n:'hit'}],dur:3},{play:['boss','c4'],level:2,dur:30},{play:['match','c0'],set:{soundtrack:'classic'},classic:1,dur:20}];
+const r=await pool(J);r.forEach((x,i)=>{if(x.pcm){wav('/home/claude/work/snd/a.wav',x.pcm);delete x.pcm}console.log(JSON.stringify(J[i]).slice(0,60),x.err||[x.I,x.max,x.min,x.e100,x.tp,x.gap,x.ms/1000].map(v=>f(v)).join(' '))});

@@ -1,0 +1,2 @@
+import {launch} from './pw.mjs';const [out,qs]=process.argv.slice(2);const b=await launch(),p=await b.newPage({viewport:{width:1000,height:800}});p.on('pageerror',e=>console.log('PE',e.message));p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,600))});
+await p.goto('http://127.0.0.1:8100/work/view.html?'+qs);await p.waitForFunction(()=>window.done,null,{timeout:100000});const d=await p.evaluate(()=>document.getElementById('c').toDataURL('image/jpeg',.88));(await import('fs')).writeFileSync(out,Buffer.from(d.split(',')[1],'base64'));await b.close();
