@@ -12,6 +12,6 @@ cd $W; git add $P; git commit -qm "Stuffing Showdown Beta: $MSG" || true; git pu
 git fetch -q origin main
 if [ ! -d $M ]; then git worktree add -q --no-checkout --detach $M origin/main; cd $M; git sparse-checkout set --no-cone '/README.md' '/index.html' '/games/stuffing-showdown-beta/' '/tools/stuffing-showdown-beta/'; fi
 cd $M; git checkout -q --detach origin/main
-for p in $P; do mkdir -p $p; rsync -a --delete $W/$p/ $p/; done
+git ls-files -- $P | head -1 | grep -q . && git rm -rq -- $P; git checkout -q stuffing-showdown-beta-work -- $P
 [ -f /home/claude/work/front.py ] && python3 /home/claude/work/front.py
 git add -A README.md index.html $P; git commit -qm "Stuffing Showdown Beta: $MSG"; git show --stat --format=%s HEAD | grep -v "stuffing-showdown-beta" | head; git push -q origin HEAD:main; git log --oneline | head -1
