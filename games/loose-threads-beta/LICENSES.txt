@@ -1,0 +1,27 @@
+LOOSE THREADS BETA
+Produced by Jack Orville Rose Jr.
+
+The name, story, town, toys, enemies, stages, music and sounds are new, made in code for this game. The toy,
+building and drawing code (gfx/) starts from the code of Plush Valley Beta in this library.
+What follows was made by others, or comes from other games in this library.
+
+
+THREE.JS (vendor/)
+MIT License, Copyright (c) 2010-2025 three.js authors. Full text in vendor/LICENSE-three.txt.
+https://threejs.org
+
+
+TYPEFACES (fonts/)
+Gluten and Nunito, under the SIL Open Font License 1.1. Full text in fonts/OFL.txt.
+
+
+SURFACES (tex/)
+Copied from Plush Valley Beta's tex/ folder: photographed surfaces from Poly Haven (https://polyhaven.com) and
+ambientCG (https://ambientcg.com), CC0 1.0 Universal, recoloured, and surfaces made in code for other games in
+this library. The exact source names are in the licence files of those games.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+
+LOADING PAGES (art/load/)
+The sewing table, hoop and needle are the ones made in code and rendered with Blender for Plush Valley Beta.
+The stitched signs were sewn by a script for this game.

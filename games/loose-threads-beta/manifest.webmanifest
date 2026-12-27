@@ -1,0 +1,1 @@
+{ "name": "Loose Threads Beta", "short_name": "Loose Threads", "description": "Produced by Jack Orville Rose Jr.", "start_url": "./", "scope": "./", "display": "fullscreen", "background_color": "#2b1a12", "theme_color": "#2b1a12", "icons": [{ "src": "art/icon.png", "sizes": "512x512", "type": "image/png" }] }
