@@ -38,5 +38,11 @@ const C=THREE.ShaderChunk;C.lights_pars_begin+=`
 uniform sampler2D cdT;uniform vec4 cdA,cdB,cdK,cdP;uniform float cdTm;
 vec3 cardLight(vec3 vp){if(cdK.x<.001)return vec3(1.);vec3 w=(vp-viewMatrix[3].xyz)*mat3(viewMatrix);vec2 u=vec2(dot(w,cdA.xyz)+cdA.w,dot(w,cdB.xyz)+cdB.w),d=vec2(sin(cdTm*.9+w.x*.35+w.z*.2),cos(cdTm*.7+w.z*.4))*cdP.x+cdP.zw*cdTm;
 if(cdP.y!=0.){float a=cdP.y*cdTm,c=cos(a),s=sin(a);u=mat2(c,s,-s,c)*(u-.5)+.5;}
-vec3 q=textureLod(cdT,u+d,cdK.y).rgb;if(cdK.z>.5)q*=textureLod(cdT,u*.73+.31-d*1.7,cdK.y+.6).rgb*1.35;if(cdK.z>1.5)q=min(textureLod(cdT,u+vec2(cdTm*.021,cdTm*.013),cdK.y).rgb,textureLod(cdT,u*.86+.4-vec2(cdTm*.017,-cdTm*.019),cdK.y).rgb)*2.6;return mix(vec3(1.),q,cdK.x);}
+vec3 q=textureLod(cdT,u+d,cdK.y).rgb;if(cdK.z>.5)q*=textureLod(cdT,u*.73+.31-d*1.7,cdK.y+.6).rgb*1.35;if(cdK.z>1.5)q=min(textureLod(cdT,u+vec2(cdTm*.021,cdTm*.013),cdK.y).rgb,textureLod(cdT,u*.86+.4-vec2(cdTm*.017,-cdTm*.019),cdK.y).rgb)*2.6;
+#ifdef TOY
+return mix(vec3(1.),q,cdK.x*.42);
+#else
+return mix(vec3(1.),q,cdK.x);
+#endif
+}
 `;}

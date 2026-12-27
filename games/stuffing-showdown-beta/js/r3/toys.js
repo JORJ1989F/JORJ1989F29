@@ -28,7 +28,7 @@ const KIND = { fur: 0, wool: 0, felt: 1, knit: 2, burlap: 3, squishy: 4, fuzz: 5
 function skinMat(H, U, shell) {
   const glossy = H.kind === 'squishy', m = glossy ? new THREE.MeshPhysicalMaterial({ roughness: .46, clearcoat: .55, clearcoatRoughness: .22 }) : new THREE.MeshStandardMaterial({ roughness: .92 }); const k = KIND[H.kind] ?? 0;
   if (shell) { m.alphaToCoverage = true; m.transparent = false; m.side = THREE.FrontSide; }
-  m.onBeforeCompile = s => {
+  m.defines = { ...m.defines, TOY: 1 }; m.onBeforeCompile = s => {
     glob(s); Object.assign(s.uniforms, U); s.vertexShader = VHEAD + s.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvNo=normal;').replace('#include <begin_vertex>', `vec3 transformed=position;vP0=position;vC=aC;vF=aF;vH=0.;
 ${shell ? `{float h=(float(gl_InstanceID)+1.)/uSh;vH=h;vec3 n=normalize(normal),q=position*9.;vec3 cl=vec3(sin(q.y*2.1+q.z*1.7),sin(q.z*2.3+q.x*1.9),sin(q.x*2.2+q.y*1.6))*.5+vec3(sin(q.y*5.3+q.x*4.1),sin(q.z*4.7),sin(q.x*5.9+q.z*3.7))*.3;vec3 cb=uComb+cl*.55;cb-=n*dot(cb,n);float L=uFur*min(aF.x,2.);float cu=uCurl;transformed+=(n*h*(1.-.18*h)+cb*h*h*.62)*L;
 if(cu>.5){float a=h*7.+dot(position,vec3(13.,17.,11.));vec3 t=normalize(cross(n,vec3(.31,.9,.2)));transformed+=(t*sin(a)+cross(n,t)*cos(a))*L*.20*h*min(cu,2.);}
@@ -54,7 +54,7 @@ if(mb!=0.)normal=bumpN(normal,-vViewPosition,mb*${UNIT.toFixed(2)});`).replace('
 }
 function hardMat(U) {
   const m = new THREE.MeshPhysicalMaterial({ roughness: .5, clearcoat: 1, clearcoatRoughness: .06 });
-  m.onBeforeCompile = s => { glob(s); Object.assign(s.uniforms, U); s.vertexShader = 'attribute vec4 aC,aM;varying vec4 vC,vM;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvC=aC;vM=aM;');
+  m.defines = { ...m.defines, TOY: 1 }; m.onBeforeCompile = s => { glob(s); Object.assign(s.uniforms, U); s.vertexShader = 'attribute vec4 aC,aM;varying vec4 vC,vM;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvC=aC;vM=aM;');
     s.fragmentShader = 'uniform vec3 c1,c2,uTint;uniform float uTintK;varying vec4 vC,vM;\n' + s.fragmentShader.replace('#include <color_fragment>', 'vec3 tc=pow(max(vC.rgb,0.),vec3(2.2));if(vC.a>.6)tc*=c2;else if(vC.a>.2)tc*=c1*1.02;diffuseColor.rgb=mix(tc,uTint,uTintK*.7);').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=max(vM.x,.05);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vM.y;').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat*=vM.z;'); };
   m.customProgramCacheKey = () => 'toyhard'; return m;
 }

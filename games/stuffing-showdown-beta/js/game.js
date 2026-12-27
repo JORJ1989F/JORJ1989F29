@@ -29,7 +29,7 @@ const PAL = {
   pink: '#ff9fb5', sky: '#9fd3ff', lilac: '#b9a3ff', white: '#ffffff', warn: '#ffcf33',
   danger: '#ff4d3d', felt: '#3b4170'
 };
-const FONT = '"Trebuchet MS","Segoe UI","Helvetica Neue",Arial,sans-serif';
+const FONT = 'CrumbB,Crumb,"Trebuchet MS",sans-serif', FONT_BIG = 'Dough,' + FONT;
 const SLOT_COLORS = ['#ff5a5f', '#3fa7ff', '#5fd068', '#ffc93c'];
 const SLOT_SHAPES = ['circle', 'triangle', 'square', 'diamond'];
 const TEAM_COLORS = ['#ff7a59', '#59a8ff'];
@@ -293,12 +293,12 @@ function wrapText(ctx, text, maxW) {
 function dateKey(d = new Date()) { return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
 
 // ----- SAVE (versioned schema with safe defaults; works in memory if storage is blocked) -----
-const SAVE_KEY = 'stuffingShowdown.v1';
+const SAVE_KEY = 'stuffingShowdownBeta.v1', OLD_KEY = 'stuffingShowdown.v1'; // the Beta keeps its own save; the first game's save is only ever read
 const DEFAULT_KEYS = { up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'], left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'], attack: ['Space', 'KeyJ'], dash: ['KeyK', 'ShiftLeft'], grab: ['KeyL', 'KeyE'], special: ['KeyQ', 'KeyI'], taunt: ['KeyT'] };
 function defaultSave() {
   return {
     v: 1,
-    settings: { master: .8, music: .55, sfx: .8, mute: false, shake: true, silly: false, rumble: true, haptics: true, touchSize: 1, touchAlpha: .6, autoAttack: false, textSize: 1, colorblind: false, quality: 'auto', graphics: 'real', res: 'auto', subtitles: true, holdToggle: false, diff: 1, ff: false, opponents: 3, keys: null },
+    settings: { master: .8, music: .55, sfx: .8, mute: false, shake: true, silly: false, rumble: true, haptics: true, touchSize: 1, touchAlpha: .6, autoAttack: false, textSize: 1, colorblind: false, quality: 'auto', graphics: 'real', res: 'auto', subtitles: true, holdToggle: false, diff: 1, ff: false, opponents: 3, keys: null, ...Object.fromEntries((window.SSAudio ? window.SSAudio.SETTINGS : []).filter(q => !/^(mute|master|music|sfx)$/.test(q.k)).map(q => [q.k, q.def])) },
     stitches: 0, owned: { hats: ['none'], pals: 1, dances: ['signature'], skins: ['night'] }, equip: { dance: 'signature', skin: 'night' },
     ach: {}, story: { next: 0, losses: 0, done: false, perfect: false, coop: false },
     stats: { matches: 0, wins: 0, kos: 0, hits: 0, haz: 0, throws: 0, dodges: 0, bestWave: 0, slips: 0, playTime: 0 },
@@ -318,7 +318,7 @@ function mergeSave(d, s) {
 }
 const Save = {
   data: null, mem: false,
-  load() { let raw = null; try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { this.mem = true; } let s = null; try { s = raw ? JSON.parse(raw) : null; } catch (e) { s = null; } this.data = mergeSave(defaultSave(), s); },
+  load() { let raw = null; try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { this.mem = true; } let s = null; if (!raw && !this.mem) { try { raw = localStorage.getItem(OLD_KEY); this.copied = !!raw; } catch (e) { } } try { s = raw ? JSON.parse(raw) : null; } catch (e) { s = null; } this.data = mergeSave(defaultSave(), s); if (this.copied) this.write(); },
   write() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(this.data)); } catch (e) { this.mem = true; } },
   reset() { this.data = defaultSave(); this.write(); }
 };
@@ -854,7 +854,7 @@ function rrect(ctx, x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2));
 function starPath(ctx, x, y, r, n = 5) { ctx.beginPath(); for (let i = 0; i < n * 2; i++) { const a = i * Math.PI / n - Math.PI / 2, rr2 = i % 2 ? r * .45 : r; ctx.lineTo(x + Math.cos(a) * rr2, y + Math.sin(a) * rr2); } ctx.closePath(); }
 function txt(ctx, s, x, y, o = {}) {
   const sz = Math.max(4, (o.size || 24) * (o.noScale ? 1 : G.textScale)); ctx.save(); ctx.translate(x, y); if (o.rot) ctx.rotate(o.rot);
-  ctx.font = (o.weight || 900) + ' ' + sz + 'px ' + FONT; ctx.textAlign = o.align || 'center'; ctx.textBaseline = o.base || 'middle';
+  ctx.font = (o.weight || 900) + ' ' + sz + 'px ' + (sz >= 34 ? FONT_BIG : FONT); ctx.textAlign = o.align || 'center'; ctx.textBaseline = o.base || 'middle';
   if (o.alpha != null) ctx.globalAlpha *= clamp(o.alpha, 0, 1);
   if (o.stroke !== false) { ctx.lineJoin = 'round'; ctx.lineWidth = o.lw || Math.max(3, sz * .2); ctx.strokeStyle = o.stroke || PAL.ink; ctx.strokeText(s, 0, 0); }
   ctx.fillStyle = o.col || '#fff'; ctx.fillText(s, 0, 0); ctx.restore();
@@ -2070,7 +2070,7 @@ class Match {
     if (this.rules.kind === 'practice') { for (const [x, y] of [[640, 250], [900, 520]]) this.addDummy(x, y); }
     if (this.rules.kind === 'tutorial') this.setupTutorial();
     this.director = new Director(this);
-    G.audio.play(story ? 'boss' : 'match');
+    { const rk = window.SS3D && window.SS3D.roomKey ? window.SS3D.roomKey(this) : story ? 'c' + this.cfg.chapter : this.cfg.room || 'night'; G.audio.play(story ? 'boss' : 'match', rk); if (G.audio.bed) G.audio.bed(rk); }
   }
   addDummy(x, y, hp) { const d = new Plushie(NPC.dummy, { x, y, team: 5, hp: hp || 120, slot: -1 }); d.homeX = x; d.homeY = y; this.plushies.push(d); return d; }
   setupStory() {
@@ -2514,7 +2514,7 @@ class Match {
   }
   finish() {
     if (this.done) return; this.done = true; this.dispose();
-    G.go(new ResultsScene(buildResults(this)), { trans: 'iris' });
+    G.go(new G.S.ResultsScene(buildResults(this)), { trans: 'iris' });
   }
 }
 function glyph(a) {
@@ -3002,7 +3002,7 @@ function hint(ctx, s) { txt(ctx, s, W / 2, H - 22, { size: 14, col: '#fff4e0', a
 class SplashScene extends Scene {
   constructor() { super(); this.leaving = false; this.len = 4.2; }
   enter() { G.audio.init(); }
-  leave() { if (this.leaving) return; this.leaving = true; G.go(() => new TitleScene(), { trans: 'iris' }); }
+  leave() { if (this.leaving) return; this.leaving = true; G.go(() => new G.S.TitleScene(), { trans: 'iris' }); }
   update(dt) {
     super.update(dt);
     const n = G.input.navFor(null);
@@ -3014,12 +3014,11 @@ class SplashScene extends Scene {
     if (!titleStage(ctx, this.t, this.pups || (this.pups = []))) drawTitleKitchen(ctx, this.t);
     txt(ctx, 'JORJ presents', W / 2, 100, { size: 20, col: '#fff4e0', alpha: clamp(this.t / .8, 0, 1) * .9, lw: 4 });
     const pop = Ease.outBack(clamp(this.t / .6, 0, 1)), s = 1 + Math.sin(this.t * 2) * .02;
-    ctx.save(); ctx.translate(W / 2, 250); ctx.scale(s * pop, s * pop);
+    ctx.save(); ctx.translate(W / 2, 270); ctx.scale(s * pop, s * pop);
     if (!drawLogo(ctx, 0, 0, 1.06)) {
     txt(ctx, 'STUFFING', 0, -60, { size: 96, col: '#ffd35c', rot: -.06, lw: 16 });
     txt(ctx, 'SHOWDOWN', 20, 30, { size: 96, col: '#ff7a59', rot: .03, lw: 16 }); }
-    panel(ctx, -180, 88, 360, 46, { fill: '#8fdcc2', r: 20 });
-    txt(ctx, 'CHAOS IN THE KITCHEN!', 0, 111, { size: 22, col: PAL.ink, stroke: false });
+
     ctx.restore();
     // loading bar: fills over the splash, then the title takes over
     const bw = 460, bh = 18, bx = (W - bw) / 2, by = 520, p = Math.min(clamp(this.t / this.len, 0, 1), want3() && window.SS3D ? (this.pr = lerp(this.pr || 0, window.SS3D.prog, .08)) + .02 : 1);
@@ -3035,20 +3034,20 @@ class SplashScene extends Scene {
 // ---------------- TITLE ----------------
 class TitleScene extends Scene {
   constructor() { super(); this.taps = 0; this.puppets = shuffle(CHARS.filter(c => !c.locked || window.GK_ALL || G.save.data.sock)).slice(0, 12).map((c, i) => { const p = new Plushie(c, { pal: 0, x: 80 + i * 95, y: rr(600, 690) }); p.tx = p.x; p.ty = p.y; return p; }); this.build(); }
-  enter() { G.audio.play('menu'); if (window.SS3D && window.SS3D.failed && !G.told3 && G.save.data.settings.graphics !== 'classic') { G.told3 = true; G.toast('No 3D in this browser', 'Showing Classic Cartoon'); } }
+  enter() { G.audio.play('title'); G.audio.bed && G.audio.bed('menu'); if (window.SS3D && window.SS3D.failed && !G.told3 && G.save.data.settings.graphics !== 'classic') { G.told3 = true; G.toast('No 3D in this browser', 'Showing Classic Cartoon'); } }
   build() {
     const S = G.save.data, items = [];
-    if (S.story.next > 0 && !S.story.done) items.push({ label: 'Continue Story (Ch. ' + (S.story.next + 1) + ')', act: () => G.go(new LobbyScene('story', { chapter: S.story.next })) });
+    if (S.story.next > 0 && !S.story.done) items.push({ label: 'Continue Story (Ch. ' + (S.story.next + 1) + ')', act: () => G.go(new G.S.LobbyScene('story', { chapter: S.story.next })) });
     items.push({ label: 'QUICK PLAY', act: () => G.quickSetup(), color: '#e8553f' });
-    items.push({ label: 'Story Mode', act: () => G.go(new StoryMapScene()) });
-    items.push({ label: 'All Play Modes', act: () => G.go(new ModesScene()) });
-    items.push({ label: 'Characters', act: () => G.go(new LobbyScene('gallery')) });
-    items.push({ label: 'Wardrobe', act: () => G.go(new WardrobeScene()), badge: S.stitches >= 25 ? S.stitches + '✦' : '' });
+    items.push({ label: 'Story Mode', act: () => G.go(new G.S.StoryMapScene()) });
+    items.push({ label: 'All Play Modes', act: () => G.go(new G.S.ModesScene()) });
+    items.push({ label: 'Characters', act: () => G.go(new G.S.LobbyScene('gallery')) });
+    items.push({ label: 'Wardrobe', act: () => G.go(new G.S.WardrobeScene()), badge: S.stitches >= 25 ? S.stitches + '✦' : '' });
     items.push({ label: 'Cooking School', act: () => G.startTutorial(), badge: S.tut ? '' : 'NEW!' });
-    items.push({ label: 'Settings', act: () => G.go(new SettingsScene(() => new TitleScene())) });
-    items.push({ label: 'Profile & Stickers', act: () => G.go(new ProfileScene()) });
-    items.push({ label: 'How to Play', act: () => G.go(new HowToScene(() => new TitleScene())) });
-    items.push({ label: 'Credits', act: () => G.go(new CreditsScene(false)) });
+    items.push({ label: 'Settings', act: () => G.go(new G.S.SettingsScene(() => new G.S.TitleScene())) });
+    items.push({ label: 'Profile & Stickers', act: () => G.go(new G.S.ProfileScene()) });
+    items.push({ label: 'How to Play', act: () => G.go(new G.S.HowToScene(() => new G.S.TitleScene())) });
+    items.push({ label: 'Credits', act: () => G.go(new G.S.CreditsScene(false)) });
     if (document.fullscreenEnabled || document.webkitFullscreenEnabled) items.push({ label: 'Go Fullscreen', act: () => G.toggleFS() });
     this.menu = new MenuList(items, { x: 850, y: 120, w: 380, h: 38, gap: 7, fs: 17, key: 'title', maxVis: 11 });
   }
@@ -3061,11 +3060,11 @@ class TitleScene extends Scene {
     const s = 1 + Math.sin(this.t * 2) * .02, pop = clamp(this.t / .5, 0, 1);
     ctx.save(); ctx.translate(410, 200); ctx.scale(s * Ease.outBack(pop), s * Ease.outBack(pop));
     if (!drawLogo(ctx, 0, 0, 1)) { txt(ctx, 'STUFFING', 0, -60, { size: 92, col: '#ffd35c', rot: -.06, lw: 16 }); txt(ctx, 'SHOWDOWN', 20, 30, { size: 92, col: '#ff7a59', rot: .03, lw: 16 }); }
-    panel(ctx, -170, 88, 340, 46, { fill: '#8fdcc2', r: 20 }); txt(ctx, 'CHAOS IN THE KITCHEN!', 0, 111, { size: 22, col: PAL.ink, stroke: false });
+
     ctx.restore(); this.hit(120, 100, 580, 200, () => { this.taps++; G.audio.sfx('squeak'); if (this.taps >= 7) { this.taps = 0; G.toggleChicken(); } });
     if (!real) { const ps = this.puppets.slice().sort((a, b) => a.y - b.y); for (const p of ps) drawPlushie(ctx, p, p.x, p.y - 40, 1.5); }
     this.menu.render(ctx, this);
-    txt(ctx, (Save.mem ? 'Saves off   ' : '') + '✦ ' + G.save.data.stitches + ' Golden Stitches', 20, H - 14, { size: 12, align: 'left', noScale: true, lw: 3 });
+    txt(ctx, 'Beta 0.9   ' + (Save.mem ? 'Saves off   ' : '') + '✦ ' + G.save.data.stitches + ' Golden Stitches', 20, H - 14, { size: 12, align: 'left', noScale: true, lw: 3 });
     txt(ctx, 'Produced by Jack Orville Rose Jr', W - 20, H - 14, { size: 14, align: 'right', noScale: true, lw: 3 });
     hint(ctx, G.input.last === 'pad' ? 'D-pad / stick to choose, (A) to select' : G.input.last === 'touch' ? 'Tap to choose' : 'Arrows / WASD + Enter.  M = mute');
   }
@@ -3080,12 +3079,12 @@ class ModesScene extends Scene {
       return it;
     });
     items.push({ label: 'CPU Difficulty', val: () => DIFFS[S.diff].name, adj: d => { S.diff = (S.diff + d + 3) % 3; Save.write(); } });
-    items.push({ label: 'Back', act: () => G.go(new TitleScene()) });
+    items.push({ label: 'Back', act: () => G.go(new G.S.TitleScene()) });
     this.menu = new MenuList(items, { x: 60, y: 96, w: 440, h: 36, gap: 5, fs: 17, maxVis: 14, key: 'modes' });
   }
-  update(dt) { super.update(dt); const n = G.input.navFor(null); if (n.back) { G.audio.sfx('back'); G.go(new TitleScene()); return; } this.menu.update(dt, n); }
+  update(dt) { super.update(dt); const n = G.input.navFor(null); if (n.back) { G.audio.sfx('back'); G.go(new G.S.TitleScene()); return; } this.menu.update(dt, n); }
   render(ctx) {
-    menuBG(ctx, this.t, 'PICK YOUR CHAOS'); backBtn(ctx, this, () => G.go(new TitleScene())); this.menu.render(ctx, this);
+    menuBG(ctx, this.t, 'PICK YOUR CHAOS'); backBtn(ctx, this, () => G.go(new G.S.TitleScene())); this.menu.render(ctx, this);
     const it = this.menu.items[this.menu.sel], info = it.mode ? MODE_INFO[it.mode] : null;
     panel(ctx, 560, 110, 660, 400, { fill: '#33395f', r: 20 });
     if (info) {
@@ -3114,7 +3113,7 @@ class LobbyScene extends Scene {
     this.puppets = []; this.startT = -1; this.refreshAll();
   }
   randChar() { return pick(CHARS.filter(c => !c.locked || window.GK_ALL || G.save.data.sock)).key; }
-  enter() { G.audio.play('menu'); }
+  enter() { G.audio.play('lobby'); G.audio.bed && G.audio.bed(null); }
   refreshAll() { this.slots.forEach((s, i) => this.refresh(i)); }
   refresh(i) { const s = this.slots[i]; if (!s || s.empty) { this.puppets[i] = null; return; } const p = new Plushie(charDef(s.char), { pal: s.pal, hat: s.hat }); p.ang = 0; p.face = 1; this.puppets[i] = p; }
   chars() { return CHARS.filter(c => this.gallery || !c.locked || window.GK_ALL || G.save.data.sock); }
@@ -3136,7 +3135,7 @@ class LobbyScene extends Scene {
     s.ready = true; const p = this.puppets[i]; if (p) { p.anim.pose = 'victory'; p.anim.poseT = 0; } G.audio.sfx('ding'); G.audio.voice(3, 1.3);
     if (this.slots.every(q => !q.human || q.ready)) this.startT = .45;
   }
-  back() { const prev = this.opts.back; G.go(prev ? prev() : this.mode === 'story' ? new StoryMapScene() : this.gallery ? new TitleScene() : new ModesScene()); }
+  back() { const prev = this.opts.back; G.go(prev ? prev() : this.mode === 'story' ? new G.S.StoryMapScene() : this.gallery ? new G.S.TitleScene() : new G.S.ModesScene()); }
   update(dt) {
     super.update(dt); const I = G.input, multi = this.maxH > 1;
     if (multi) {
@@ -3258,13 +3257,13 @@ function lobbyDemo(p, dt) {
 // ---------------- STORY MAP ----------------
 class StoryMapScene extends Scene {
   constructor() {
-    super(); const S = G.save.data; const items = CHAPTERS.map((c, i) => ({ label: c.sub + ': ' + c.title, disabled: !window.GK_ALL && i > S.story.next, act: () => G.go(new LobbyScene('story', { chapter: i })), badge: i < S.story.next || S.story.done && i <= 4 ? '★' : '' }));
-    items.push({ label: 'Back', act: () => G.go(new TitleScene()) }); this.menu = new MenuList(items, { x: 60, y: 130, w: 520, h: 50, gap: 12, fs: 18, sel: Math.min(S.story.next, 4) });
+    super(); const S = G.save.data; const items = CHAPTERS.map((c, i) => ({ label: c.sub + ': ' + c.title, disabled: !window.GK_ALL && i > S.story.next, act: () => G.go(new G.S.LobbyScene('story', { chapter: i })), badge: i < S.story.next || S.story.done && i <= 4 ? '★' : '' }));
+    items.push({ label: 'Back', act: () => G.go(new G.S.TitleScene()) }); this.menu = new MenuList(items, { x: 60, y: 130, w: 520, h: 50, gap: 12, fs: 18, sel: Math.min(S.story.next, 4) });
   }
-  enter() { G.audio.play('menu'); }
-  update(dt) { super.update(dt); const n = G.input.navFor(null); if (n.back) { G.go(new TitleScene()); return; } this.menu.update(dt, n); }
+  enter() { G.audio.play('map'); G.audio.bed && G.audio.bed(null); }
+  update(dt) { super.update(dt); const n = G.input.navFor(null); if (n.back) { G.go(new G.S.TitleScene()); return; } this.menu.update(dt, n); }
   render(ctx) {
-    menuBG(ctx, this.t, 'THE MIDNIGHT BAKE-OFF'); backBtn(ctx, this, () => G.go(new TitleScene())); this.menu.render(ctx, this);
+    menuBG(ctx, this.t, 'THE MIDNIGHT BAKE-OFF'); backBtn(ctx, this, () => G.go(new G.S.TitleScene())); this.menu.render(ctx, this);
     const S = G.save.data, pts = [[700, 470], [820, 330], [960, 430], [1080, 290], [1150, 160]];
     ctx.strokeStyle = '#fff4e0'; ctx.setLineDash([10, 10]); ctx.lineWidth = 4; ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); ctx.setLineDash([]);
     pts.forEach(([x, y], i) => { const open = i <= S.story.next, sel = this.menu.sel === i; ctx.fillStyle = !open ? '#3b4170' : i < S.story.next ? '#5fd068' : '#ffd35c'; ctx.beginPath(); ctx.arc(x, y, sel ? 34 : 28, 0, TAU); ctx.fill(); ctx.strokeStyle = '#2e1f2a'; ctx.lineWidth = 4; ctx.stroke(); txt(ctx, open ? String(i + 1) : '?', x, y, { size: 24 });
@@ -3278,7 +3277,7 @@ function makeBossPuppet(key) { const B = BOSSES[key]; const def = { key: 'boss_'
 // ---------------- CUTSCENE ----------------
 class CutsceneScene extends Scene {
   constructor(key, heroDef, next) { super(); this.key = key; this.lines = CUTS[key] || []; this.i = 0; this.lt = 0; this.hero = heroDef || CHARS[0]; this.next = next; this.pups = {}; this.beeped = 0; }
-  enter() { G.audio.play('menu'); }
+  enter() { G.audio.play('cutscene'); G.audio.bed && G.audio.bed(null); }
   pup(who) {
     if (this.pups[who]) return this.pups[who];
     let p = null; if (who === 'hero') p = new Plushie(this.hero, {}); else if (BOSSES[who]) p = makeBossPuppet(who); else if (CHARS.find(c => c.key === who) || NPC[who]) p = new Plushie(charDef(who), {});
@@ -3330,10 +3329,10 @@ class MatchScene extends Scene {
   pause(msg) {
     if (this.pm || this.match.done) return; this.match.paused = true; this.msg = msg || ''; G.audio.sfx('back'); const m = this.match, items = [{ label: 'Resume', act: () => this.resume() }];
     if (m.rules.kind === 'practice') { items.push({ label: 'Spawn Hazard', val: () => HAZ[HAZ_KEYS[this.hazIdx]].name, adj: d => this.hazIdx = (this.hazIdx + d + HAZ_KEYS.length) % HAZ_KEYS.length, act: () => { this.resume(); m.spawnHazard(HAZ_KEYS[this.hazIdx]); } }); const ik = Object.keys(ITEMS).filter(k => k !== 'golden'); items.push({ label: 'Spawn Item', val: () => ITEMS[ik[this.itemIdx]].name, adj: d => this.itemIdx = (this.itemIdx + d + ik.length) % ik.length, act: () => { this.resume(); const p = m.human0(); m.items.push(new Item(ik[this.itemIdx], ...m.clampFloor(p.x + 60, p.y, 30))); } }); items.push({ label: 'Spawn Dummy', act: () => { this.resume(); m.addDummy(...m.randFloorPoint(80)); } }); items.push({ label: 'Start a Chaos Event', act: () => { this.resume(); m.startChaos(m.rng.pick(CHAOS).key); } }); items.push({ label: 'Finish Session', act: () => { this.resume(); m.matchOver = true; m.state = 'roundover'; m.roT = 2.6; } }); }
-    if (m.rules.kind === 'tutorial') items.push({ label: this.cfg.replay ? 'Exit How to Play' : 'Skip Cooking School', act: () => { G.save.data.tut = true; Save.write(); this.match.done = true; if (this.cfg.replay) G.go(new TitleScene()); else G.quickSetup(); } });
+    if (m.rules.kind === 'tutorial') items.push({ label: this.cfg.replay ? 'Exit How to Play' : 'Skip Cooking School', act: () => { G.save.data.tut = true; Save.write(); this.match.done = true; if (this.cfg.replay) G.go(new G.S.TitleScene()); else G.quickSetup(); } });
     else items.push({ label: 'Restart', act: () => G.startMatch({ ...this.cfg, seed: (Date.now() * 7919) >>> 0 }) });
-    items.push({ label: 'Settings', act: () => { const me = this; G.go(new SettingsScene(() => { me.pm = null; me.match.paused = false; return me; }), { fast: true }); } });
-    items.push({ label: 'Quit to Menu', act: () => G.go(new TitleScene()) });
+    items.push({ label: 'Settings', act: () => { const me = this; G.go(new G.S.SettingsScene(() => { me.pm = null; me.match.paused = false; return me; }), { fast: true }); } });
+    items.push({ label: 'Quit to Menu', act: () => G.go(new G.S.TitleScene()) });
     this.pm = new MenuList(items, { x: 90, y: 190, w: 380, h: 44, gap: 8, fs: 18 });
   }
   resume() { this.pm = null; this.match.paused = false; G.input.clearTouch(); }
@@ -3399,12 +3398,12 @@ class ResultsScene extends Scene {
       if (res.story.win && res.story.ci < 4) items.push({ label: 'Next Chapter ▸', act: () => G.storyIntro({ ...cfg, chapter: res.story.ci + 1, seed: (Date.now() * 7919) >>> 0 }) });
       else if (res.story.win) items.push({ label: 'See the Ending!', act: () => G.ending(cfg) });
       else items.push({ label: 'Try Again', act: again });
-      items.push({ label: 'Story Map', act: () => G.go(new StoryMapScene()) });
-    } else { items.push({ label: res.kind === 'practice' ? 'Back to the Playground' : 'Rematch!', act: again }); items.push({ label: 'Change Setup', act: () => G.go(new LobbyScene(cfg.mode === 'quick' ? 'solo' : cfg.mode, { prevSlots: cfg.prevSlots, cfg: cfg.mode === 'custom' ? cfg : null, chapter: cfg.chapter })) }); }
-    items.push({ label: 'Main Menu', act: () => G.go(new TitleScene()) });
+      items.push({ label: 'Story Map', act: () => G.go(new G.S.StoryMapScene()) });
+    } else { items.push({ label: res.kind === 'practice' ? 'Back to the Playground' : 'Rematch!', act: again }); items.push({ label: 'Change Setup', act: () => G.go(new G.S.LobbyScene(cfg.mode === 'quick' ? 'solo' : cfg.mode, { prevSlots: cfg.prevSlots, cfg: cfg.mode === 'custom' ? cfg : null, chapter: cfg.chapter })) }); }
+    items.push({ label: 'Main Menu', act: () => G.go(new G.S.TitleScene()) });
     this.menu = new MenuList(items, { x: 860, y: 520, w: 360, h: 42, gap: 8, fs: 18, sel: 0 }); this.tip = pick(TIPS);
   }
-  enter() { G.audio.play('results'); if (this.res.stitches) G.audio.sfx('coin'); }
+  enter() { G.audio.bed && G.audio.bed(null); G.audio.play('results'); if (this.res.stitches) G.audio.sfx('coin'); }
   update(dt) { super.update(dt); this.rt += dt; this.menu.update(dt, G.input.navFor(null)); if (this.hero) { this.hero.animate(dt); } }
   render(ctx) {
     const r = this.res; menuBG(ctx, this.t);
@@ -3457,7 +3456,7 @@ class SettingsScene extends Scene {
       ch('Text Size', 'textSize', [.85, 1, 1.2], ['Small', 'Medium', 'Large']), tog('Colourblind Shapes', 'colorblind'), tog('Narrator Subtitles', 'subtitles'),
       tog('Controller Rumble', 'rumble'), tog('Touch Haptics', 'haptics'), ch('Touch Button Size', 'touchSize', [.8, 1, 1.2], ['Small', 'Medium', 'Large']), pct('Touch Button Opacity', 'touchAlpha', .1, .3, 1),
       tog('Auto-Attack Assist (touch)', 'autoAttack'), tog('Hold-to-Toggle (revive)', 'holdToggle'), ch('CPU Difficulty', 'diff', [0, 1, 2], ['Easy', 'Normal', 'Chaos']), tog('Friendly Fire (teams)', 'ff'),
-      { label: 'Remap Keyboard', act: () => G.go(new RemapScene(() => new SettingsScene(this.back)), { fast: true }) },
+      { label: 'Remap Keyboard', act: () => G.go(new G.S.RemapScene(() => new G.S.SettingsScene(this.back)), { fast: true }) },
       { label: 'Toggle Fullscreen', act: () => G.toggleFS() },
       { label: 'Reset Save Data', act: () => { if (this.confirmReset) { Save.reset(); G.applySettings(); G.toast('Save reset', 'Fresh as a new plushie'); this.confirmReset = false; } else { this.confirmReset = true; G.toast('Are you sure?', 'Select Reset again to confirm'); } } },
       { label: 'Back', act: () => this.leave() }
@@ -3478,9 +3477,9 @@ class RemapScene extends Scene {
 
 // ---------------- PROFILE ----------------
 class ProfileScene extends Scene {
-  update(dt) { super.update(dt); const n = G.input.navFor(null); if (n.back || n.confirm) G.go(new TitleScene()); }
+  update(dt) { super.update(dt); const n = G.input.navFor(null); if (n.back || n.confirm) G.go(new G.S.TitleScene()); }
   render(ctx) {
-    const S = G.save.data, st = S.stats; menuBG(ctx, this.t, 'PROFILE & STICKERS'); backBtn(ctx, this, () => G.go(new TitleScene()));
+    const S = G.save.data, st = S.stats; menuBG(ctx, this.t, 'PROFILE & STICKERS'); backBtn(ctx, this, () => G.go(new G.S.TitleScene()));
     panel(ctx, 40, 100, 360, 430, { fill: '#33395f', r: 20 });
     const rows = [['Golden Stitches', S.stitches], ['Matches', st.matches], ['Wins', st.wins], ['KOs', st.kos], ['Hits landed', st.hits], ['Dodges', st.dodges], ['Things thrown', st.throws], ['Banana slips', st.slips], ['Best Survival wave', st.bestWave], ['Story', S.story.done ? (S.story.perfect ? 'Perfect!' : 'Complete') : 'Chapter ' + (S.story.next + 1)], ['Play time', Math.round(st.playTime / 60) + ' min']];
     rows.forEach((r, i) => { txt(ctx, r[0], 70, 140 + i * 34, { size: 16, align: 'left', col: '#cfd3f0' }); txt(ctx, String(r[1]), 370, 140 + i * 34, { size: 17, align: 'right', col: '#ffd35c' }); });
@@ -3500,17 +3499,17 @@ class WardrobeScene extends Scene {
     if (this.tab === 1) items = [1, 2, 3].map(i => ({ label: 'Colour Variant ' + (i + 1) + ' (all plushies)', val: () => O.pals > i ? 'OWNED' : PAL_COSTS[i] + ' ✦', act: () => { if (O.pals <= i) { if (O.pals < i) { G.toast('Unlock the previous colour first', ''); return; } buy(PAL_COSTS[i], () => O.pals = i + 1); } this.prevPal = i; } }));
     if (this.tab === 2) items = DANCES.map(d => ({ label: d.name, val: () => S.equip.dance === d.key ? 'EQUIPPED' : O.dances.includes(d.key) ? 'OWNED' : d.cost + ' ✦', act: () => { if (!O.dances.includes(d.key)) buy(d.cost, () => O.dances.push(d.key)); if (O.dances.includes(d.key)) { S.equip.dance = d.key; Save.write(); } } }));
     if (this.tab === 3) items = SKINS.map(s => ({ label: s.name, val: () => S.equip.skin === s.key ? 'EQUIPPED' : O.skins.includes(s.key) ? 'OWNED' : s.cost + ' ✦', act: () => { if (!O.skins.includes(s.key)) buy(s.cost, () => O.skins.push(s.key)); if (O.skins.includes(s.key)) { S.equip.skin = s.key; Save.write(); } } }));
-    items.push({ label: 'Back', act: () => G.go(new TitleScene()) }); this.menu = new MenuList(items, { x: 60, y: 170, w: 560, h: 42, gap: 8, fs: 17 });
+    items.push({ label: 'Back', act: () => G.go(new G.S.TitleScene()) }); this.menu = new MenuList(items, { x: 60, y: 170, w: 560, h: 42, gap: 8, fs: 17 });
   }
   update(dt) {
-    super.update(dt); const n = G.input.navFor(null); if (n.back) { G.go(new TitleScene()); return; }
+    super.update(dt); const n = G.input.navFor(null); if (n.back) { G.go(new G.S.TitleScene()); return; }
     if (n.left || n.right || n.alt || n.alt2) { this.tab = (this.tab + (n.left || n.alt ? -1 : 1) + 4) % 4; this.build(); G.audio.sfx('move'); }
     this.menu.update(dt, n, false); const it = this.menu.sel, p = this.pup;
     if (this.tab === 0 && HATS[it]) p.hat = HATS[it].key; if (this.tab === 1) p.pal = p.def.pals[Math.min(3, it + 1)]; if (this.tab === 2 && DANCES[it]) p.anim.dance = DANCES[it].key === 'signature' ? null : DANCES[it].key;
     p.animate(dt);
   }
   render(ctx) {
-    menuBG(ctx, this.t, 'WARDROBE'); backBtn(ctx, this, () => G.go(new TitleScene()));
+    menuBG(ctx, this.t, 'WARDROBE'); backBtn(ctx, this, () => G.go(new G.S.TitleScene()));
     this.tabs.forEach((t, i) => { const x = 60 + i * 142; panel(ctx, x, 100, 134, 48, { fill: i === this.tab ? PAL.butter : PAL.felt, r: 14 }); txt(ctx, t, x + 67, 124, { size: 16, col: i === this.tab ? PAL.ink : '#fff4e0', stroke: i === this.tab ? false : undefined }); this.hit(x, 100, 134, 48, () => { this.tab = i; this.build(); }); });
     this.menu.render(ctx, this);
     panel(ctx, 680, 110, 540, 440, { fill: '#33395f', r: 20 }); txt(ctx, '✦ ' + G.save.data.stitches, 950, 145, { size: 26, col: '#ffd35c' });
@@ -3533,9 +3532,9 @@ class HowToScene extends Scene {
   }
 }
 class CreditsScene extends Scene {
-  constructor(stinger) { super(); this.stinger = stinger; this.lines = ['STUFFING SHOWDOWN', 'Chaos in the Kitchen', '', 'Starring', ...CHARS.map(c => c.full), '', 'Villainy by', 'Baron von Bananas', 'and the Henchmonkeys', '', 'Bosses', ...Object.values(BOSSES).map(b => b.name), '', 'Every toy, every room and every squeak', 'made with code, felt and love', '', '3D graphics by three.js', 'Surfaces from Poly Haven and ambientCG', '', 'Produced by', 'Jack Orville Rose Jr', '', 'No humans were woken', 'during the making of this game', '', 'Thanks for playing!']; this.pups = CHARS.filter(c => !c.locked || window.GK_ALL || G.save.data.sock).map(c => { const p = new Plushie(c, {}); p.anim.pose = 'victory'; return p; }); }
-  enter() { G.audio.play('results'); }
-  done() { if (this.fin) return; this.fin = true; if (this.stinger) G.go(new CutsceneScene('stinger', charDef(G.save.data.lastChar), () => new TitleScene())); else G.go(new TitleScene()); }
+  constructor(stinger) { super(); this.stinger = stinger; this.lines = ['STUFFING SHOWDOWN BETA', 'Chaos in the Kitchen', '', 'Starring', ...CHARS.map(c => c.full), '', 'Villainy by', 'Baron von Bananas', 'and the Henchmonkeys', '', 'Bosses', ...Object.values(BOSSES).map(b => b.name), '', 'Every toy, every room and every squeak', 'made with code, felt and love', '', '3D graphics by three.js', 'Surfaces from Poly Haven and ambientCG', 'Music and sounds made by code', '', 'Produced by', 'Jack Orville Rose Jr', '', 'No humans were woken', 'during the making of this game', '', 'Thanks for playing!']; this.pups = CHARS.filter(c => !c.locked || window.GK_ALL || G.save.data.sock).map(c => { const p = new Plushie(c, {}); p.anim.pose = 'victory'; return p; }); }
+  enter() { G.audio.play('credits'); G.audio.bed && G.audio.bed(null); }
+  done() { if (this.fin) return; this.fin = true; if (this.stinger) G.go(new G.S.CutsceneScene('stinger', charDef(G.save.data.lastChar), () => new G.S.TitleScene())); else G.go(new G.S.TitleScene()); }
   update(dt) { super.update(dt); const n = G.input.navFor(null); if (n.back || n.confirm || n.start) this.done(); if (this.t > this.lines.length * 1.1 + 6) this.done(); for (const p of this.pups) p.animate(dt); }
   click() { this.done(); return true; }
   render(ctx) { menuBG(ctx, this.t); this.lines.forEach((l, i) => { const y = H - 40 + i * 44 - this.t * 40; if (y > -30 && y < 560) txt(ctx, l, W / 2, y, { size: i === 0 ? 46 : l === l.toUpperCase() && l ? 26 : 20, col: i === 0 ? '#ffd35c' : '#fff4e0', alpha: clamp(Math.min((y + 30) / 80, (560 - y) / 80), 0, 1) }); }); this.pups.forEach((p, i) => drawPlushie(ctx, p, 120 + i * (1040 / Math.max(1, this.pups.length - 1)), 660, 1.6)); hint(ctx, 'Press any button to skip'); }
@@ -3546,12 +3545,12 @@ class CustomScene extends Scene {
     const ch = (label, key, vals, names) => ({ label, val: () => names[Math.max(0, vals.indexOf(c[key]))], adj: d => { const i = vals.indexOf(c[key]); c[key] = vals[(i + d + vals.length) % vals.length]; } });
     const items = [ch('Match Type', 'team', [false, true], ['Free-for-all', 'Teams 2v2']), ch('Rounds', 'rounds', [1, 3, 5], ['1', 'Best of 3', 'Best of 5']), ch('Round Time', 'time', [60, 90, 120, 180], ['1:00', '1:30', '2:00', '3:00']), ch('Hazards', 'hazard', [0, .6, 1, 1.6], ['Off', 'Low', 'Normal', 'High']), ch('Chaos Events', 'chaos', [true, false], ['On', 'Off']), ch('Friendly Fire', 'ff', [false, true], ['Off', 'On']), ch('Starting Stuffing', 'startHp', [.5, 1, 1.5], ['50%', '100%', '150%']), ch('Power-ups', 'power', [.5, 1, 1.8], ['Few', 'Normal', 'Loads']), ch('CPU Difficulty', 'cpu', [0, 1, 2], ['Easy', 'Normal', 'Chaos'])];
     for (const md of MODS) items.push({ label: 'Modifier: ' + md.name, val: () => c.mods.includes(md.key) ? 'ON' : 'OFF', adj: () => { const i = c.mods.indexOf(md.key); if (i >= 0) c.mods.splice(i, 1); else c.mods.push(md.key); } });
-    items.push({ label: 'CHOOSE PLUSHIES ▸', color: '#e8553f', act: () => this.go() }); items.push({ label: 'Back', act: () => G.go(new ModesScene()) });
+    items.push({ label: 'CHOOSE PLUSHIES ▸', color: '#e8553f', act: () => this.go() }); items.push({ label: 'Back', act: () => G.go(new G.S.ModesScene()) });
     this.menu = new MenuList(items, { x: 320, y: 100, w: 640, h: 38, gap: 6, fs: 17, maxVis: 12 });
   }
-  go() { const c = this.c; G.go(new LobbyScene(c.team ? 'team' : 'custom', { cfg: { rounds: c.rounds, time: c.time, hazard: c.hazard, chaos: c.chaos, ff: c.ff, startHp: c.startHp, power: c.power, mods: c.mods.slice(), diff: c.cpu }, back: () => new CustomScene() })); }
-  update(dt) { super.update(dt); const n = G.input.navFor(null); if (n.back) { G.go(new ModesScene()); return; } this.menu.update(dt, n); }
-  render(ctx) { menuBG(ctx, this.t, 'CUSTOM MATCH'); backBtn(ctx, this, () => G.go(new ModesScene())); this.menu.render(ctx, this); hint(ctx, 'Stack as many modifiers as you dare.'); }
+  go() { const c = this.c; G.go(new G.S.LobbyScene(c.team ? 'team' : 'custom', { cfg: { rounds: c.rounds, time: c.time, hazard: c.hazard, chaos: c.chaos, ff: c.ff, startHp: c.startHp, power: c.power, mods: c.mods.slice(), diff: c.cpu }, back: () => new G.S.CustomScene() })); }
+  update(dt) { super.update(dt); const n = G.input.navFor(null); if (n.back) { G.go(new G.S.ModesScene()); return; } this.menu.update(dt, n); }
+  render(ctx) { menuBG(ctx, this.t, 'CUSTOM MATCH'); backBtn(ctx, this, () => G.go(new G.S.ModesScene())); this.menu.render(ctx, this); hint(ctx, 'Stack as many modifiers as you dare.'); }
 }
 
 // ---------------- QUICK PLAY SETUP: plushie, colour, opponents, room ----------------
@@ -3579,12 +3578,12 @@ class QuickSetupScene extends Scene {
       { label: 'Room', val: () => rn(q.room) + (q.room === 'random' ? '' : '  (' + this.rooms.indexOf(q.room) + '/' + (this.rooms.length - 1) + ')'), adj: d => cyc(this.rooms, 'room', d) },
       { label: 'CPU Difficulty', val: () => DIFFS[S.settings.diff].name, adj: d => { S.settings.diff = (S.settings.diff + d + 3) % 3; Save.write(); } },
       { label: 'PLAY!', act: () => this.play(), color: '#e8553f' },
-      { label: 'Back', act: () => G.go(new TitleScene()) }
+      { label: 'Back', act: () => G.go(new G.S.TitleScene()) }
     ], { x: 60, y: 130, w: 560, h: 48, gap: 10, fs: 19, key: 'quick', sel: 5 });
     this.refresh();
   }
   refresh() { const q = G.save.data.quick, k = q.char === 'random' ? (this.rk = this.rk || pick(this.chars.slice(1))) : q.char; if (q.char !== 'random') this.rk = null; this.pup = new Plushie(charDef(k), { pal: q.pal }); this.pup.face = 1; }
-  enter() { G.audio.play('menu'); }
+  enter() { G.audio.play('lobby'); G.audio.bed && G.audio.bed(null); }
   play() {
     const S = G.save.data, q = S.quick, pool = CHARS.filter(c => !c.locked || S.sock), mine = q.char === 'random' ? pick(pool).key : q.char;
     const slots = [{ human: true, source: G.p1Source(false), char: mine, pal: q.pal, hat: 'none' }];
@@ -3592,9 +3591,9 @@ class QuickSetupScene extends Scene {
     S.lastChar = mine; Save.write(); const room = q.room === 'random' ? pick(ALL_ROOMS).key : q.room;
     G.startMatch({ mode: 'solo', slots, diff: S.settings.diff, seed: (Date.now() * 7919) >>> 0, skin: S.equip.skin, room, prevSlots: slots.map(s => ({ ...s })) });
   }
-  update(dt) { super.update(dt); const n = G.input.navFor(null); if (n.back) { G.audio.sfx('back'); G.go(new TitleScene()); return; } this.menu.update(dt, n); if (this.pup) { lobbyDemo(this.pup, dt); } }
+  update(dt) { super.update(dt); const n = G.input.navFor(null); if (n.back) { G.audio.sfx('back'); G.go(new G.S.TitleScene()); return; } this.menu.update(dt, n); if (this.pup) { lobbyDemo(this.pup, dt); } }
   render(ctx) {
-    menuBG(ctx, this.t, 'QUICK PLAY'); backBtn(ctx, this, () => G.go(new TitleScene())); this.menu.render(ctx, this);
+    menuBG(ctx, this.t, 'QUICK PLAY'); backBtn(ctx, this, () => G.go(new G.S.TitleScene())); this.menu.render(ctx, this);
     const q = G.save.data.quick, d = this.pup.def;
     panel(ctx, 660, 110, 580, 560, { fill: '#33395f', r: 22 });
     drawPlushie(ctx, this.pup, 950 + (this.pup.demoDx || 0) * 2, D3() ? 292 : 280, D3() ? 3.1 : 3.4); txt(ctx, q.char === 'random' ? '??? ' + d.name : d.name, 950, 372, { size: 26, col: '#ffd35c' });
@@ -3609,9 +3608,9 @@ class QuickSetupScene extends Scene {
 // 12. GAME OBJECT, TRANSITIONS, ACHIEVEMENTS, MAIN LOOP
 // =====================================================================
 const G = {
-  time: 0, quality: 2, textScale: 1, debug: false, alpha: 0, menuMem: {}, toasts: [], trans: null, scene: null, crashed: false,
+  time: 0, quality: 2, textScale: 1, debug: false, alpha: 0, menuMem: {}, toasts: [], trans: null, scene: null, crashed: false, S: {},
   init() {
-    Save.load(); this.save = Save; this.bus = new Bus(); this.fx = new FX(); this.audio = new AudioEngine(); this.tweens = new Tweens();
+    Save.load(); this.save = Save; this.bus = new Bus(); this.fx = new FX(); this.audio = window.SSAudio ? new window.SSAudio(() => Save.data.settings) : new AudioEngine(); if (this.audio.load) this.audio.load(''); this.tweens = new Tweens();
     this.canvas = document.getElementById('game'); this.ctx = this.canvas.getContext('2d');
     this.input = new Input(this.canvas);
     const fc = mkCanvas(64, 64), fx = fc.getContext('2d'); for (let i = 0; i < 900; i++) { fx.fillStyle = R() < .5 ? 'rgba(255,255,255,.5)' : 'rgba(0,0,0,.5)'; fx.fillRect(R() * 64, R() * 64, 1, 1 + R() * 2); }
@@ -3623,7 +3622,7 @@ const G = {
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.autoPause(); });
     window.addEventListener('blur', () => this.autoPause());
     window.addEventListener('keydown', e => { if (e.code === 'KeyM' && !this.input.capture) { const S = Save.data.settings; S.mute = !S.mute; Save.write(); this.audio.apply(); this.toast(S.mute ? 'Muted' : 'Sound on', ''); } if (e.code === 'F3') { e.preventDefault(); this.debug = !this.debug; } });
-    this.resize(); this.scene = this.debug ? new TitleScene() : new SplashScene(); this.scene.enter();
+    this.resize(); this.scene = this.debug ? new G.S.TitleScene() : new G.S.SplashScene(); this.scene.enter();
     this.last = performance.now(); this.acc = 0; this.ema = 1 / 60; this.slowT = 0; this.fastT = 0;
     requestAnimationFrame(t => this.frame(t));
   },
@@ -3692,8 +3691,8 @@ const G = {
   toggleFS() { try { const d = document; if (d.fullscreenElement || d.webkitFullscreenElement) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); } else { const el = d.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen; if (f) { const r = f.call(el); if (r && r.catch) r.catch(() => { }); } } } catch (e) { } },
   p1Source(multi) { const l = this.input.last; if (l === 'pad' && multi) return { type: 'pad', pad: this.input.lastPad }; return { type: 'any', map: 'solo' }; },
   dailyMods() { const rng = new RNG(dateKey() * 31 + 7), pool = MODS.map(m => m.key).filter(k => k !== 'mirror'), out = []; const n = rng.int(2, 3); while (out.length < n) { const k = rng.pick(pool); if (!out.includes(k)) out.push(k); } return out; },
-  startMatch(cfg) { this.go(() => new MatchScene(cfg), { trans: 'checker', text: 'Preheating the oven...' }); },
-  quickSetup() { if (!Save.data.tut) return this.startTutorial(); this.go(new QuickSetupScene()); },
+  startMatch(cfg) { this.go(() => new G.S.MatchScene(cfg), { trans: 'checker', text: 'Preheating the oven...' }); },
+  quickSetup() { if (!Save.data.tut) return this.startTutorial(); this.go(new G.S.QuickSetupScene()); },
   storyRoom(ch) { const pool = ROOMS.filter(r => r.chapter === ch).map(r => r.key); pool.push(null, null); return pick(pool); },
   quickPlay(skipTut) {
     const S = Save.data; if (!S.tut && !skipTut) return this.startTutorial();
@@ -3702,13 +3701,13 @@ const G = {
     this.startMatch({ mode: 'solo', slots, diff: 1, seed: (Date.now() * 7919) >>> 0, skin: S.equip.skin, prevSlots: slots.map(s => ({ ...s })) });
   },
   startTutorial(replay) { const S = Save.data; this.startMatch({ replay: !!replay, mode: 'tutorial', slots: [{ human: true, source: this.p1Source(false), char: S.lastChar && !charDef(S.lastChar).locked ? S.lastChar : 'bear', pal: 0, hat: 'none' }], diff: 1, chaos: false, hazard: 0 }); },
-  openMode(k) { if (k === 'howto') this.startTutorial(true); else if (k === 'story') this.go(new StoryMapScene()); else if (k === 'custom') this.go(new CustomScene()); else this.go(new LobbyScene(k)); },
-  storyIntro(cfg) { const hero = charDef(cfg.slots[0].char), ch = CHAPTERS[cfg.chapter], go = () => new MatchScene(cfg); if (cfg.chapter === 0 && Save.data.story.next === 0) Save.data.story.losses = 0; const main = () => new CutsceneScene(ch.pre, hero, go); this.go(cfg.chapter === 0 ? () => new CutsceneScene('intro', hero, main) : main, { trans: 'pan' }); },
-  ending(cfg) { const hero = charDef(cfg.slots[0].char), S = Save.data, credits = () => new CreditsScene(true); const after = S.story.perfect ? () => new CutsceneScene('perfect', hero, credits) : credits; this.go(() => new CutsceneScene('ending', hero, after), { trans: 'iris' }); }
+  openMode(k) { if (k === 'howto') this.startTutorial(true); else if (k === 'story') this.go(new G.S.StoryMapScene()); else if (k === 'custom') this.go(new G.S.CustomScene()); else this.go(new G.S.LobbyScene(k)); },
+  storyIntro(cfg) { const hero = charDef(cfg.slots[0].char), ch = CHAPTERS[cfg.chapter], go = () => new G.S.MatchScene(cfg); if (cfg.chapter === 0 && Save.data.story.next === 0) Save.data.story.losses = 0; const main = () => new G.S.CutsceneScene(ch.pre, hero, go); this.go(cfg.chapter === 0 ? () => new G.S.CutsceneScene('intro', hero, main) : main, { trans: 'pan' }); },
+  ending(cfg) { const hero = charDef(cfg.slots[0].char), S = Save.data, credits = () => new G.S.CreditsScene(true); const after = S.story.perfect ? () => new G.S.CutsceneScene('perfect', hero, credits) : credits; this.go(() => new G.S.CutsceneScene('ending', hero, after), { trans: 'iris' }); }
 };
 // Tutorial finishes straight into a Quick Play match
 const _finish = Match.prototype.finish;
-Match.prototype.finish = function () { if (this.rules.kind === 'tutorial') { if (this.done) return; this.done = true; this.dispose(); Save.data.tut = true; Save.write(); G.ach('school'); if (this.cfg && this.cfg.replay) G.go(new TitleScene()); else G.quickSetup(); return; } return _finish.call(this); };
+Match.prototype.finish = function () { if (this.rules.kind === 'tutorial') { if (this.done) return; this.done = true; this.dispose(); Save.data.tut = true; Save.write(); G.ach('school'); if (this.cfg && this.cfg.replay) G.go(new G.S.TitleScene()); else G.quickSetup(); return; } return _finish.call(this); };
 
 // ----- friendly crash screen instead of a frozen page -----
 function crash(msg) {
@@ -3717,5 +3716,6 @@ function crash(msg) {
 }
 window.addEventListener('error', e => crash(e.message)); window.addEventListener('unhandledrejection', e => { if (e && e.reason && String(e.reason).includes('play()')) return; });
 window.addEventListener('load', () => { try { G.init(); } catch (e) { console.error(e); crash(e.message); } });
-window.__G = G; G.GADGETS = GADGETS; G.CHARS = CHARS; G.ROOMS = ROOMS; G.Plushie = Plushie; G.LobbyScene = LobbyScene; G.S = { ModesScene, SettingsScene, StoryMapScene, WardrobeScene, ProfileScene, HowToScene, TitleScene, ResultsScene, QuickSetupScene };
+window.__G = G; G.GADGETS = GADGETS; G.CHARS = CHARS; G.ROOMS = ROOMS; G.Plushie = Plushie; G.LobbyScene = LobbyScene; G.LobbyScene = LobbyScene; Object.assign(G.S, { SplashScene, TitleScene, ModesScene, LobbyScene, StoryMapScene, CutsceneScene, MatchScene, ResultsScene, SettingsScene, RemapScene, ProfileScene, WardrobeScene, HowToScene, CreditsScene, CustomScene, QuickSetupScene });
+G.K = { VIEW, W, H, PAL, CHARS, NPC, BOSSES, ITEMS, HAZ, HAZ_KEYS, MODS, HATS, DANCES, SKINS, PAL_COSTS, WEAPONS, SPECIALS, CHAPTERS, CUTS, ACH, TIPS, MODE_INFO, MODE_ORDER, DIFFS, GADGETS, ROOMS, ALL_ROOMS, SLOT_COLORS, SLOT_SHAPES, TEAM_NAMES, TEAM_COLORS, DEFAULT_KEYS, NAVKB, KB2, Save, defaultSave, mergeSave, Scene, MatchScene, CutsceneScene, LobbyScene, ResultsScene, Plushie, Item, Match, Input, charDef, roomByKey, dateKey, pick, shuffle, clamp, lerp, rr, R, hyp, Ease, RNG, D3, want3, drawPlushie, drawItem, drawRoomPreview, lobbyDemo, makeBossPuppet, titleStage, menuBG, renderMatch, wrapText, txt, panel, rrect, cover, art, SS, glyph, deriveStats, drawTouch, drawKOCam };
 })();

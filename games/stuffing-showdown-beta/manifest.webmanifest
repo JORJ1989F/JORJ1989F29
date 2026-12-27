@@ -1,6 +1,6 @@
 {
- "name": "Stuffing Showdown",
- "short_name": "Stuffing Sho",
+ "name": "Stuffing Showdown Beta",
+ "short_name": "Stuffing Beta",
  "start_url": "./index.html",
  "scope": "./",
  "display": "standalone",

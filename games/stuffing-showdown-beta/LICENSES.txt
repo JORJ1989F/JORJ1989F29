@@ -1,0 +1,35 @@
+STUFFING SHOWDOWN BETA
+Produced by Jack Orville Rose Jr.
+
+The rules, toys, story and jokes are those of Stuffing Showdown, made for this library. New in the Beta and made for
+it by code: the 109 centrepieces (modelled by script in Blender), the floor and wall painting, the light, the arena
+crowds, the music, the room sounds and the effects, the menus and the logo.
+What follows was made by others.
+
+
+THREE.JS (vendor/)
+Version r170. MIT License, Copyright (c) 2010-2024 three.js authors. Full text in vendor/LICENSE-three.txt.
+https://threejs.org
+
+
+SURFACES (tex/)
+Photographs of real surfaces from Poly Haven (https://polyhaven.com) and ambientCG (https://ambientcg.com),
+CC0 1.0 Universal (public domain), resized and packed for this game.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+
+TYPEFACES (fonts/)
+Dough, Crumb and Crumb Bold were drawn by script for this game. No other typeface is used.
+
+
+SOUND (data/snd/)
+Every instrument note and every effect was worked out by code for this game. Nothing was recorded or sampled from
+anywhere else.
+
+
+MODELS AND PICTURES (data/, art/)
+Made for this game. The pictures in art/ are taken from the running game.
+
+
+SHARED SCRIPT
+../shared/hubpad.js lets a controller go back to the library. It is part of this library.

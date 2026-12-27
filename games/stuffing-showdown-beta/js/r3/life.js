@@ -5,7 +5,7 @@ import { loadToy, Toy, UNIT } from './toys.js';
 export const LV = { crowd: 5, air: 1 };
 const PAL = {}; export const setPals = m => Object.assign(PAL, m); // toy key -> its colours, told by the game
 // 'bear@x,height,z,turn,size,x2^hat!act'   x2: walks between x and x2.   act: d dances, c cooks, n naps, w waves
-const word = s => { const m = /^([a-z0-9]+)(?:#(\d))?(?:@([-\d.,]+))?(?:\^(\w+))?(?:!(\w))?$/.exec(s); if (!m) throw new Error('crowd ' + s); return { k: m[1], pal: +(m[2] || 0), at: m[3] ? m[3].split(',').map(Number) : null, hat: m[4], act: m[5] || 's' }; };
+const word = s => { const p = r => (r.exec(s) || [])[1], k = p(/^([a-z0-9]+)/), at = p(/@([-\d.,]+)/); if (!k) throw new Error('crowd ' + s); return { k, pal: +(p(/#(\d)/) || 0), at: at ? at.split(',').map(Number) : null, hat: p(/\^(\w+)/), act: p(/!(\w)/) || 's' }; };
 export const crowdNames = d => (d.crowd || '').split(/\s+/).filter(Boolean).slice(0, LV.crowd).map(word);
 export class Life {
   constructor(world) { this.w = world; this.g = new THREE.Group(); world.scene.add(this.g); this.l = []; this.f = []; this.em = []; this.ch = 0; }
@@ -13,7 +13,7 @@ export class Life {
   async load(def) { await Promise.all(crowdNames(def).map(c => Promise.all([loadToy(c.k), c.hat ? PR.need(['h_' + c.hat]) : 0]).catch(e => console.warn(e)))); }
   async build(def, seats, key) {
     this.clear(); const R = rng(hashS(key) + 5), used = []; let i = 0;
-    for (const c of crowdNames(def)) { let at = c.at; if (!at) { const s = seats.filter(q => !used.includes(q)); if (!s.length) continue; s.sort((a, b) => Math.abs(a[0] - (-5.2 + i * 2.7)) - Math.abs(b[0] - (-5.2 + i * 2.7))); const q = s[0]; used.push(q); at = [q[0], q[1], q[2], 0, .56]; } i++;
+    for (const c of crowdNames(def)) { let at = c.at; if (!at) { const s = seats.filter(q => !used.includes(q)); if (!s.length) continue; s.sort((a, b) => Math.abs(a[0] - (-5.2 + i * 2.7)) + (a[3] ? 9 : 0) - Math.abs(b[0] - (-5.2 + i * 2.7)) - (b[3] ? 9 : 0)); const q = s[0]; used.push(q); at = [q[0], q[1], q[2], q[3] ? (q[0] < 0 ? 40 : -40) : 0, .56]; } i++;
       let H; try { H = await loadToy(c.k); } catch (e) { continue; } const pal = (PAL[c.k] || [['#c8a078', '#f0dcc0']]); const t = new Toy(H, pal[c.pal % pal.length], { shells: LV.shells, yaw: 0 }); this.g.add(t.root); const p = { id: i * 7 + 3, anim: { walk: 0, sx: 1, sy: 1, bob: 0 }, vx: 0, vy: 0, st: {}, hp: 1, maxHp: 1, sizeMul: at[4] || .6 }; if (c.hat && PR.has('h_' + c.hat)) { const h = PR.make('h_' + c.hat); h.scale.setScalar(1.2 / UNIT); h.position.y = -.035 / UNIT; t.hatN.add(h); }
       this.l.push({ c, t, p, x: at[0], y: at[1], z: at[2], yaw: (at[3] || 0) * Math.PI / 180, x2: at[5], ph: R() * 9, j: 0, d: R() * .35, look: 0 }); }
     for (const q of def.fly || []) this.flock(q, R);
