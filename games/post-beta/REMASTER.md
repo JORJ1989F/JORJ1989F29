@@ -12,7 +12,7 @@ Each upgrade is pushed live as it is made. The counts below are kept current.
 | 2. Graphics choice before loading, four levels up to 4K Ultra | built, to be checked live |
 | 3. Light plan and lighting pass, per stop | 0 of 38 |
 | 4. Visual pop and readability, per stop | 0 of 38 |
-| 5. Plush cast: every person becomes a plush animal | 12 of 58 picture sets |
+| 5. Plush cast: every person becomes a plush animal | 15 of 58 picture sets |
 | 6. Menus, settings, controller, iPhone and iPad | not yet |
 | 7. Rebuilt detail for every stop | 0 of 38 |
 | 8. Checks, speed patches, library listing | not yet |
@@ -96,9 +96,9 @@ Every person in the original becomes a stuffed animal. Each keeps their name, co
 | Council clerk (`council-clerk`) | plush dog | yes |
 | Bramwell Tock (`bramwell-tock`) | plush mouse | yes |
 | Marla Flint (`marla-flint`) | plush marmot | yes |
-| Wren Hollow (`wren-hollow`) | plush squirrel | rendering |
-| Captain Saltash (`captain-saltash`) | plush otter | rendering |
-| Juniper Moss (`juniper-moss`) | plush rabbit | rendering |
+| Wren Hollow (`wren-hollow`) | plush squirrel | yes |
+| Captain Saltash (`captain-saltash`) | plush otter | yes |
+| Juniper Moss (`juniper-moss`) | plush rabbit | yes |
 | Townsperson 01 (`townsperson-01`) | plush rabbit | rendering |
 | Townsperson 02 (`townsperson-02`) | plush cat | rendering |
 | Townsperson 03 (`townsperson-03`) | plush squirrel | rendering |
@@ -143,4 +143,4 @@ Every person in the original becomes a stuffed animal. Each keeps their name, co
 | Juniper, Moon Gardener (`juniper-moss-2`) | plush rabbit | rendering |
 | Juniper, Night Garden (`juniper-moss-3`) | plush rabbit | rendering |
 
-12 of 58 picture sets done.
+15 of 58 picture sets done.
