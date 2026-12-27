@@ -3,10 +3,12 @@
 import { THREE, U, Q, clamp, lerp, TAU, allLoaded, onProgress, tx } from '../gfx/kit.js';
 import { Post } from '../gfx/post.js';
 import { setShells } from '../gfx/plush.js';
-import { HEROES, FOES, BOSSES, WEAPONS, MOVES, PLACES, STAGES, STORY, GRAN, DIFF, PRODUCER } from './data.js';
-import { createGame, step, carryOn, DT, SEG, HALF } from './fight.js';
+import { PROPS, HAZARD, HEROES, FOES, BOSSES, WEAPONS, MOVES, PLACES, STAGES, STORY, GRAN, DIFF, PRODUCER } from './data.js';
+import { createGame, step, carryOn, liftable, DT, SEG, HALF } from './fight.js';
+import { propMesh, hazardMesh, warnMesh } from './props.js';
+import { buildLife } from './life.js';
 import { Toy, weaponMesh as weaponOf } from './cast.js';
-import { buildStage, skyDome, propMesh, treatMesh, shotMesh, LOOK } from './world.js';
+import { buildStage, skyDome, treatMesh, shotMesh, LOOK } from './world.js';
 import { opt, disk, SET } from './settings.js';
 import * as Snd from './audio.js';
 import { sfx } from './audio.js';
@@ -15,7 +17,7 @@ import { $, el, show, current, menuKey, reshow, toast, confirm, glyph, keyName, 
 
 const LP = window.LoadPage, BOOT = window.LTBOOT, canvas = $('gl'), now = () => performance.now();
 let post, scene, camera, sun, hemi, lamps = [], world = null, sky = null, envRT = null, pmrem;
-let G = null, toys = new Map(), meshes = new Map(), acc = 0, last = now(), clock = 0, state = 'boot', shake = 0, flash = 0, hitstop = 0, bossSeen = false, lowT = 0, stepT = [0, 0];
+let life = null, G = null, toys = new Map(), meshes = new Map(), acc = 0, last = now(), clock = 0, state = 'boot', shake = 0, flash = 0, hitstop = 0, bossSeen = false, lowT = 0, stepT = [0, 0];
 let run = { heroes: ['pip'], difficulty: 'normal', stage: 0, score: [0], hp: [], continues: undefined };
 const cam = { x: 0, z: 0 }; let slowT = 0, scaleDrop = 1, frameN = 0, fpsT = 0, fps = 0;
 
@@ -72,6 +74,7 @@ function load(stage) {
   if (world) { scene.remove(world.group); world.free(); scene.remove(sky); sky.geometry.dispose(); sky.material.dispose(); }
   clearActors();
   world = buildStage(stage, [.45, .75, 1][opt.get('clutter')]); scene.add(world.group);
+  if (life) { scene.remove(life.group); life.free(); } life = buildLife(stage, [.45, .75, 1][opt.get('clutter')]); scene.add(life.group);
   const L = world.look; sky = skyDome(L.sky[0], L.sky[1]); scene.add(sky);
   scene.fog = scene.fog || new THREE.Fog(0, 1, 2); fog();
   const [sc, si] = L.sun; sun.color.set(sc); sun.intensity = si; hemi.color.set(L.hemi[0]); hemi.groundColor.set(L.hemi[1]); hemi.intensity = L.hemi[2];
@@ -82,7 +85,7 @@ function load(stage) {
   if (envRT) envRT.dispose(); envRT = pmrem.fromScene(es, 0, .5, 200); scene.environment = envRT.texture; scene.environmentIntensity = .7; es.traverse(o => { if (o.geometry) { o.geometry.dispose(); o.material.dispose(); } });
   post.g.exp.value = L.exp; scene.userData.clear = new THREE.Color(L.sky[1]);
 }
-function clearActors() { for (const t of toys.values()) dropToy(t); toys.clear(); for (const m of meshes.values()) scene.remove(m); meshes.clear(); for (const p of bits) p.life = 0; }
+function clearActors() { for (const t of toys.values()) dropToy(t); toys.clear(); for (const m of meshes.values()) scene.remove(m); meshes.clear(); for (const p of bits) p.life = 0; for (const c of chunks) c.life = 0; $('caption').classList.remove('on'); }
 function dropToy(t) { scene.remove(t.o); if (t.ring) scene.remove(t.ring); if (t.rig && t.rig.sk) t.rig.sk.dispose(); }
 function toy(key, D) { let t = toys.get(key); if (!t) { t = new Toy(D); toys.set(key, t); scene.add(t.o); } return t; }
 function mesh(key, make) { let m = meshes.get(key); if (!m) { m = make(); meshes.set(key, m); scene.add(m); } return m; }
@@ -90,13 +93,29 @@ const ringGeo = new THREE.RingGeometry(.42, .56, 28).rotateX(-Math.PI / 2);
 const ringMats = [0x6ff0ff, 0xffd23a, 0xff4a3a].map(c => new THREE.MeshBasicMaterial({ color: c, toneMapped: false }));
 
 /* ---------- stuffing and sparks ---------- */
-const bits = []; let bitMesh, starMesh; const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), _c = new THREE.Color();
+const bits = [], chunks = []; let bitMesh, starMesh, chunkMesh, chunkAt = 0; const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), _c = new THREE.Color();
 function initFx() {
   bitMesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshStandardMaterial({ roughness: 1, emissive: 0x333333 }), 260);
   const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU, r = i % 2 ? .4 : 1; sh[i ? 'lineTo' : 'moveTo'](Math.sin(a) * r, Math.cos(a) * r); }
   starMesh = new THREE.InstancedMesh(new THREE.ShapeGeometry(sh), new THREE.MeshBasicMaterial({ toneMapped: false, side: THREE.DoubleSide }), 90);
   for (const m of [bitMesh, starMesh]) { m.frustumCulled = false; m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(m.instanceMatrix.count * 3), 3); scene.add(m); }
   for (let i = 0; i < 350; i++) bits.push({ life: 0 });
+  chunkMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: .7 }), 220); chunkMesh.frustumCulled = false; chunkMesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(220 * 3), 3); chunkMesh.count = 0; scene.add(chunkMesh);
+  for (let i = 0; i < 220; i++) chunks.push({ life: 0 });
+}
+/* bits of whatever just broke: they bounce, then lie there a while */
+function wreck(x, y, z, n, color) {
+  n = Math.ceil(n * [.4, .75, 1][opt.get('particles')]);
+  for (let i = 0; i < n; i++) { const c = chunks[chunkAt = (chunkAt + 1) % 220], a = Math.random() * TAU, v = 1.5 + Math.random() * 3.5;
+    Object.assign(c, { x, y: y + Math.random() * .4, z, vx: Math.cos(a) * v, vz: Math.sin(a) * v * .7, vy: 2 + Math.random() * 4, life: 3 + Math.random() * 2, w: .08 + Math.random() * .2, h: .04 + Math.random() * .06, d: .05 + Math.random() * .1, c: color, r: Math.random() * TAU, s: (Math.random() - .5) * 14 }); }
+}
+function drawChunks(dt) {
+  let n = 0;
+  for (const c of chunks) { if (c.life <= 0) continue; c.life -= dt; const floor = c.h / 2;
+    if (c.y > floor || c.vy > 0) { c.vy -= 14 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.z += c.vz * dt; c.r += c.s * dt; if (c.y <= floor) { c.y = floor; if (c.vy < -2.5) { c.vy *= -.35; c.vx *= .6; c.vz *= .6; } else c.vy = 0; } }
+    const lie = c.y <= floor && c.vy === 0, k = Math.min(1, c.life);
+    _p.set(c.x, c.y, c.z); _q.setFromEuler(_e.set(lie ? 0 : c.r, c.r, lie ? 0 : c.r * .7)); _s.set(c.w * k, c.h * k, c.d * k); _m.compose(_p, _q, _s); chunkMesh.setMatrixAt(n, _m); chunkMesh.setColorAt(n++, _c.set(c.c)); }
+  chunkMesh.count = n; chunkMesh.instanceMatrix.needsUpdate = true; chunkMesh.instanceColor.needsUpdate = true;
 }
 let bitAt = 0, starAt = 260;
 function burst(x, y, z, n, color, star, power = 1) {
@@ -105,6 +124,7 @@ function burst(x, y, z, n, color, star, power = 1) {
     Object.assign(b, { x, y, z, vx: Math.cos(a) * v, vz: Math.sin(a) * v * .6, vy: (1 + Math.random() * 3) * power, life: star ? .28 : .5 + Math.random() * .4, max: star ? .28 : .9, s: star ? .14 + Math.random() * .12 : .035 + Math.random() * .06, c: color, g: star ? 2 : 7, r: Math.random() * TAU, star }); }
 }
 function drawFx(dt) {
+  drawChunks(dt);
   let na = 0, nb = 0;
   for (const b of bits) { if (b.life <= 0) continue; b.life -= dt; b.vy -= b.g * dt; b.vx *= .97; b.vz *= .97; b.x += b.vx * dt; b.y = Math.max(.03, b.y + b.vy * dt); b.z += b.vz * dt; const k = Math.min(1, b.life / b.max * 2);
     _p.set(b.x, b.y, b.z); _s.setScalar(b.s * (b.star ? .4 + k : k)); if (b.star) _q.copy(camera.quaternion).multiply(_qz.setFromAxisAngle(_z, b.r + b.life * 6)); else _q.setFromEuler(_e.set(b.r, b.r * 2 + b.life * 3, 0)); _m.compose(_p, _q, _s);
@@ -115,15 +135,18 @@ const _qz = new THREE.Quaternion(), _z = new THREE.Vector3(0, 0, 1);
 
 /* ---------- the fight ---------- */
 const floorKind = () => ({ tower: 'wood', market: 'stone', park: 'soft', under: 'stone', docks: 'wood', rig: 'metal', works: 'metal' })[G.S.place.id];
-const heard = { boss: 'A boss arrives', windup: 'A foe winds up', go: 'The way is open', break: 'Something breaks', take: 'Picked up', heal: 'Snack eaten', slam: 'The ground shakes', summon: 'More are called', clear: 'Stage cleared' };
+const heard = { boss: 'A boss arrives', boom: 'A keg bursts', windup: 'A foe winds up', go: 'The way is open', break: 'Something breaks', take: 'Picked up', heal: 'Snack eaten', slam: 'The ground shakes', summon: 'More are called', clear: 'Stage cleared' };
 function events() {
   for (const e of G.events) {
     const x = clamp(((e.x || 0) - cam.x) / 7, -1, 1);
-    sfx(e.t === 'hit' && e.heavy ? 'heavy' : e.t === 'bossDown' ? 'ko' : e.t, x);
+    sfx(e.t === 'hit' && e.heavy ? 'heavy' : e.t === 'bossDown' ? 'ko' : e.t === 'break' ? e.stuff : e.t, x);
+    if (e.t === 'hazwarn') caption(HAZARD[G.S.place.id] + '! Jump it or move');
     if (opt.get('captions') && heard[e.t]) caption(heard[e.t]);
     if (e.t === 'hit') { burst(e.x, e.y, e.z, e.heavy ? 14 : 7, '#fdf6ea'); burst(e.x, e.y, e.z, e.heavy ? 6 : 3, e.player ? '#ff6a5a' : '#ffe060', true, e.heavy ? 1.3 : .8); hitstop = Math.max(hitstop, e.heavy ? .085 : .04); if (e.heavy && opt.get('shake') && !opt.get('motion')) shake = .22; In.rumble(e.heavy ? .7 : .35, e.heavy ? 160 : 80); if (!e.player) lastHit = e.id, lastHitT = 3; }
     else if (e.t === 'block') burst(e.x, e.y, e.z, 4, '#bfe8ff', true);
-    else if (e.t === 'break') { burst(e.x, e.y, e.z, 16, '#d8a86a', false, 1.3); burst(e.x, e.y, e.z, 6, '#f2c23e', true); }
+    else if (e.t === 'break') { wreck(e.x, e.y, e.z, 18, e.c); burst(e.x, e.y, e.z, 10, e.c, false, 1.3); burst(e.x, e.y, e.z, 7, '#fff0a0', true, 1.2); hitstop = Math.max(hitstop, .05); if (opt.get('shake') && !opt.get('motion')) shake = Math.max(shake, .14); }
+    else if (e.t === 'thud') wreck(e.x, e.y, e.z, 3, e.c);
+    else if (e.t === 'boom') { for (let i = 0; i < 20; i++) burst(e.x + Math.cos(i * .314) * e.r * .7, .3, e.z + Math.sin(i * .314) * e.r * .7, 2, i % 2 ? '#fff4d8' : '#ffb040', false, 1.2); burst(e.x, .9, e.z, 16, '#ffe060', true, 2.2); if (opt.get('shake') && !opt.get('motion')) shake = .42; In.rumble(1, 240); }
     else if (e.t === 'defeat' || e.t === 'bossDown') { burst(e.x, e.y + .3, e.z, 24, '#fdf6ea', false, 1.4); burst(e.x, e.y + .8, e.z, 8, '#ffe060', true, 1.4); }
     else if (e.t === 'slam') { for (let i = 0; i < 16; i++) burst(e.x + Math.cos(i * .39) * 2.2, .1, e.z + Math.sin(i * .39) * 2.2, 2, '#d8ccb8'); if (opt.get('shake') && !opt.get('motion')) shake = .4; In.rumble(1, 260); }
     else if (e.t === 'land') burst(e.x, .05, e.z, 4, '#d8ccb8', false, .5);
@@ -172,9 +195,14 @@ function actors(dt) {
   for (const [k, t] of toys) if (!live.has(k)) { dropToy(t); toys.delete(k); }
   const seen = new Set();
   const put = (k, make, x, y, z) => { seen.add(k); const m = mesh(k, make); m.position.set(x, y, z); return m; };
-  for (const p of G.props) if (!p.dead && Math.abs(p.z - cam.z) < 30) { const m = put('p' + p.id, () => propMesh(p.kind, G.S.pi), p.x, 0, p.z); m.rotation.z = p.shake > 0 ? Math.sin(clock * 60) * p.shake * .4 : 0; }
-  for (const it of G.items) { const w = WEAPONS[it.kind]; const m = put('i' + it.id, () => { if (!w) return treatMesh(it.kind); const g = new THREE.Group(); const inner = weaponOf(it.kind); inner.rotation.z = Math.PI / 2; inner.position.x = it.kind === 'yarn' || it.kind === 'blaster' ? 0 : -.6; g.add(inner); return g; }, it.x, w ? .25 : .12 + Math.sin(clock * 3 + it.id) * .06, it.z); if (!w) m.rotation.y = clock * 1.6; else m.rotation.y = it.id; }
-  for (const s of G.shots) { const m = put('s' + s.id, () => shotMesh(s.kind), s.x, s.y, s.z); m.rotation.y = Math.atan2(s.vx, s.vz); if (s.kind !== 'button') m.rotation.x = clock * 9; }
+  for (const p of G.props) if (!p.dead && p.z - cam.z < 9 && p.z - cam.z > -30) { const m = put('p' + p.id, () => { const g = propMesh(p.kind, G.S.pi); g.rotation.y = p.kind === 'bench' ? (p.x > 0 ? -1.57 : 1.57) : p.kind === 'vendor' || p.kind === 'stall' ? (p.x > 0 ? -.6 : .6) : (p.id % 7) * .25 - .75; return g; }, p.x, 0, p.z); m.rotation.z = p.shake > 0 ? Math.sin(clock * 60) * p.shake * .4 : 0; }
+  const h = G.haz;
+  if (h) {
+    if (h.warn > 0) { const w = put('hw', () => warnMesh(HALF * 2), 0, 0, h.z); w.visible = opt.get('flash') ? true : (clock * 8 | 0) % 2 === 0; w.scale.x = h.dir; }
+    else { const o = put('ho', () => { const g = new THREE.Group(); g.add(hazardMesh(G.S.place.id)); return g; }, h.x, .68, h.z); const c = o.children[0]; if (G.S.place.id === 'market' || G.S.place.id === 'under') { c.position.y = Math.abs(Math.sin(clock * 14)) * .05; c.rotation.y = h.dir > 0 ? 0 : Math.PI; } else c.rotation.z = -h.x / .65; if (state === 'play' && Math.random() < .6) burst(h.x - h.dir * .5, .1, h.z, 1, '#d8ccb8', false, .5); }
+  }
+  for (const it of G.items) { const w = WEAPONS[it.kind]; if (w && w.prop) { put('i' + it.id, () => propMesh(it.kind, G.S.pi), it.x, 0, it.z); continue; } const m = put('i' + it.id, () => { if (!w) return treatMesh(it.kind); const g = new THREE.Group(); const inner = weaponOf(it.kind); inner.rotation.z = Math.PI / 2; inner.position.x = it.kind === 'yarn' || it.kind === 'blaster' ? 0 : -.6; g.add(inner); return g; }, it.x, w ? .25 : .12 + Math.sin(clock * 3 + it.id) * .06, it.z); if (!w) m.rotation.y = clock * 1.6; else m.rotation.y = it.id; }
+  for (const s of G.shots) { if (s.kind === 'obj') { const m = put('s' + s.id, () => { const g = new THREE.Group(), o = propMesh(s.obj, G.S.pi); o.position.y = -.45; g.add(o); return g; }, s.x, s.y, s.z); m.rotation.set(clock * 9 * Math.cos(Math.atan2(s.vx, s.vz)), 0, -clock * 9 * Math.sin(Math.atan2(s.vx, s.vz))); continue; } const m = put('s' + s.id, () => shotMesh(s.kind), s.x, s.y, s.z); m.rotation.y = Math.atan2(s.vx, s.vz); if (s.kind !== 'button') m.rotation.x = clock * 9; }
   for (const [k, m] of meshes) if (!seen.has(k)) { scene.remove(m); meshes.delete(k); }
 }
 
@@ -193,6 +221,7 @@ function lights(x, z) {
   const near = world.lamps.map(l => [Math.hypot(l[0] - x, l[2] - (z - 2.5)), l]).sort((a, b) => a[0] - b[0]).slice(0, lamps.length + 1), far = near.length > lamps.length ? near[lamps.length][0] : 30;
   lamps.forEach((p, i) => { const n = near[i]; if (!n || !opt.get('lamps')) { p.intensity = 0; return; } const l = n[1]; p.position.set(l[0], l[1], l[2]); p.color.set(l[3]); p.distance = l[5]; p.intensity = l[4] * .55 * clamp((far - n[0]) / 4); });
   if (sky) sky.position.set(x * .4, 0, z);
+  if (life) life.update(opt.get('motion') ? 0 : clock, z);
 }
 function fadeAround(x, y, z) { _v.set(x, y, z).project(camera); const d = camera.position.distanceTo(_p.set(x, y, z)); U.uFade.value.set(_v.x * camera.aspect, _v.y, .34, d - 1.6); }
 
@@ -202,7 +231,8 @@ function buildHud() {
   const H = $('hud'); H.innerHTML = ''; hud.p = G.players.map((p, i) => { const b = el('div', 'who p' + i, null, H); const n = el('div', 'name', p.H.name, b); const bar = el('div', 'bar', null, b), lag = el('i', 'lag', null, bar), fill = el('i', '', null, bar); const s = el('div', 'score', '0', b), w = el('div', 'weap', '', b), c = el('div', 'combo', '', H); c.classList.add('c' + i); return { fill, lag, s, w, c, v: {} }; });
   const f = el('div', 'foe', null, H); hud.f = { box: f, name: el('div', 'name', '', f), bar: el('i', '', null, el('div', 'bar', null, f)) };
   const bb = el('div', 'bossbar', null, H); hud.b = { box: bb, name: el('div', 'name', '', bb), bar: el('i', '', null, el('div', 'bar', null, bb)) };
-  hud.go = el('div', 'go', 'Onward', H); hud.stage = el('div', 'stagename', G.S.place.name + ' ' + (G.S.si + 1) + ' of 3: ' + G.S.name, H); hud.marks = el('div', 'marks', null, H);
+  hud.go = el('div', 'go', 'Onward', H); hud.stage = el('div', 'stagename', G.S.place.name + ' ' + (G.S.si + 1) + ' of 3: ' + G.S.name, H); hud.marks = el('div', 'marks', null, H); hud.lift = el('div', 'lift', null, H); hud.lift.hidden = true; hud.liftV = '';
+  hud.keys = el('div', 'keys', null, H); hud.keysV = ''; hud.keysT = G.stage === 0 ? 40 : 12;
 }
 function drawHud() {
   G.players.forEach((p, i) => { const h = hud.p[i], w = (100 * p.hp / p.max).toFixed(1) + '%'; if (h.v.w !== w) { h.fill.style.width = h.lag.style.width = h.v.w = w; h.fill.classList.toggle('low', p.hp < p.max * .25); }
@@ -210,6 +240,18 @@ function drawHud() {
   const f = lastHitT > 0 && G.foes.find(o => o.id === lastHit && !o.boss && o.hp > 0); hud.f.box.hidden = !f; if (f) { hud.f.name.textContent = f.F.name; hud.f.bar.style.width = 100 * f.hp / f.max + '%'; }
   const bs = G.foes.filter(o => o.boss && o.hp > 0); hud.b.box.hidden = !bs.length; if (bs.length) { hud.b.name.textContent = bs.map(o => o.F.name).join(' and '); hud.b.bar.style.width = 100 * bs.reduce((a, o) => a + o.hp, 0) / bs.reduce((a, o) => a + o.max, 0) + '%'; }
   hud.go.hidden = !G.open;
+  /* what Grab would do right here */
+  let say = '', at = null, who = null;
+  for (const p of G.players) { if (p.hp <= 0 || p.st === 'grab' || p.st === 'attack' || p.y > 0) continue;
+    const it = !p.weapon && G.items.find(i => !(i.wait > 0) && WEAPONS[i.kind] && Math.hypot(i.x - p.x, i.z - p.z) < .85), q = !p.weapon && !it && liftable(G, p);
+    if (it) { say = 'Pick up ' + WEAPONS[it.kind].name.toLowerCase(); at = it; who = p; break; } if (q) { say = 'Lift ' + WEAPONS[q.kind].name.toLowerCase(); at = q; who = p; break; }
+    if (p.weapon && WEAPONS[p.weapon].over) { say = 'Throw'; at = p; who = p; break; } }
+  if (at) { _v.set(at.x, say === 'Throw' ? 2.6 : 1.35, at.z).project(camera); hud.lift.style.transform = `translate(${(_v.x + 1) * innerWidth / 2}px,${(1 - _v.y) * innerHeight / 2}px)`; const sig = say + In.mode + who.slot; if (hud.liftV !== sig) { hud.liftV = sig; hud.lift.innerHTML = ''; const box = el('span', '', null, hud.lift); box.append(glyph(say === 'Throw' ? 'attack' : 'grab', In.padName, who.slot), ' ' + say); } }
+  hud.lift.hidden = !at;
+  if (hud.keysT > 0) hud.keysT -= 1 / 60;
+  const showKeys = hud.keysT > 0 && In.mode !== 'touch';
+  if (showKeys && hud.keysV !== In.mode + In.padName) { hud.keysV = In.mode + In.padName; hud.keys.innerHTML = ''; for (const [a, t] of [['attack', 'Punch'], ['kick', 'Kick'], ['jump', 'Jump'], ['grab', 'Grab / lift'], ['special', 'Spin']]) { const s = el('span', '', null, hud.keys); s.append(glyph(a, In.padName), ' ' + t); } }
+  hud.keys.hidden = !showKeys;
   /* a mark over anyone about to strike */
   const M = hud.marks; let n = 0; if (opt.get('cues')) for (const o of G.foes) if (o.hp > 0 && o.st === 'attack' && o.t < MOVES[o.move].a) { _v.set(o.x, 1.75 * o.scale + .15, o.z).project(camera); if (_v.z > 1) continue; const m = M.children[n] || el('b', '', '!', M); m.hidden = false; m.style.transform = `translate(${(_v.x + 1) * innerWidth / 2}px,${(1 - _v.y) * innerHeight / 2}px)`; n++; }
   for (let i = n; i < M.children.length; i++) M.children[i].hidden = true;
@@ -324,10 +366,10 @@ function stageSelect() {
   show({ cls: 'side wide', title: 'Stage select', back: mainMenu, items });
 }
 const sel = [0, 0, 0, 0, 0, 0, 0];
-const MOVELIST = [['attack', 'Punch. Press three times for a combo. Also picks up and uses tools.'], ['kick', 'Kick. In the air it becomes a flying kick.'], ['jump', 'Jump.'], ['grab', 'Grab a foe close by. Then Punch to bump, Kick to throw. Also drops a tool.'], ['special', 'Spin attack. Clears a space, costs a little health.'], ['pause', 'Pause.']];
+const MOVELIST = [['attack', 'Punch. Press three times for a combo. Also picks up and uses tools.'], ['kick', 'Kick. In the air it becomes a flying kick.'], ['jump', 'Jump.'], ['grab', 'Grab a foe, then Punch to bump or Kick to throw. Or lift a chair, crate, barrel and more: Punch to swing or throw it. Also drops what you hold.'], ['special', 'Spin attack. Clears a space, costs a little health.'], ['pause', 'Pause.']];
 function howTo(back) {
   show({ cls: 'mid wide', title: 'How to play', back, items: [{ label: 'Done', act: back }], body: b => {
-    el('p', '', 'Walk ' + (In.mode === 'keys' ? 'with W A S D or the arrow keys' : In.mode === 'pad' ? 'with the left stick' : 'with the round pad') + '. Clear each stretch, then walk on up the screen. Break crates for snacks, buttons and tools.', b);
+    el('p', '', 'Walk ' + (In.mode === 'keys' ? 'with W A S D or the arrow keys' : In.mode === 'pad' ? 'with the left stick' : 'with the round pad') + '. Clear each stretch, then walk on up the screen. Smash anything on the street for snacks, buttons and tools. Red fizz kegs burst and take neighbours with them. When the road flashes, jump or move.', b);
     for (const [a, t] of MOVELIST) { const r = el('div', 'move', null, b); r.append(glyph(a, In.padName)); el('span', '', t, r); }
     if (In.mode === 'keys') el('p', 'small', 'Player two: arrows to walk, number pad 1 punch, 2 kick, 0 jump, 3 grab, 5 spin.', b);
   } });

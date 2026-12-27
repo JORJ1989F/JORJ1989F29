@@ -145,3 +145,10 @@ There is no original game to compare with, so the list is built from this game's
 | Real controller and rumble | Can't test | a simulated pad started, walked, paused and resumed |
 | Real phone, iPad and Add to Home Screen | Can't test | simulated sizes only |
 | Listening to the sound | Can't test | loudness measured only |
+
+## Update checks (26 December 2026)
+
+- Test script: all 21 stages clear on Gentle and Standard with all four toys. On Tough, Pip failed 2 and Juno 5 (the script does not dodge or use props).
+- Script: the eight liftable things were each lifted and thrown or swung into an enemy; lamp post, stall and vending machine broke and dropped items; a row of three kegs chain-burst.
+- Browser: all 21 stages loaded and played through their stretches with no errors. Lift and throw checked with real key presses.
+- Not checked: frame rate with the extra scenery on a real graphics card or phone.

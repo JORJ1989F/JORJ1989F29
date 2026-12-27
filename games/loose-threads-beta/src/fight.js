@@ -1,6 +1,6 @@
 /* Loose Threads Beta: the fighting itself. No drawing and no sound here, so a script can play it through.
    Produced by Jack Orville Rose Jr. */
-import { HEROES, FOES, BOSSES, MOVES, WEAPONS, STAGES, DIFF } from './data.js';
+import { HEROES, FOES, BOSSES, MOVES, WEAPONS, STAGES, DIFF, PROPS, PROPSET } from './data.js';
 export const SEG = 13, HALF = 6.2, DT = 1 / 60;
 const G = 22, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const angDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
@@ -10,23 +10,31 @@ let ids = 1;
 
 export function createGame({ stage = 0, heroes = ['pip'], difficulty = 'normal', score = [], continues, hp = [], seed = 7 } = {}) {
   const S = STAGES[stage], D = DIFF[difficulty] || DIFF.normal; let s = seed + stage * 977;
-  const g = { stage, S, D, difficulty, seg: 0, wave: 0, open: false, status: 'play', t: 0, clearT: 0, events: [], foes: [], items: [], props: [], shots: [], broken: 0,
+  const g = { stage, S, D, difficulty, seg: 0, wave: 0, open: false, status: 'play', t: 0, clearT: 0, events: [], foes: [], items: [], props: [], shots: [], broken: 0, haz: null, hazT: 7,
     continues: continues === undefined ? D.continues : continues, boss: null, rnd: () => ((s = (s * 48271) % 2147483647) / 2147483647) };
   g.players = heroes.map((h, i) => { const H = HEROES[h]; return actor({ id: ids++, slot: i, hero: h, H, player: true, x: (i - (heroes.length - 1) / 2) * 1.6, z: -1.6, hp: hp[i] > 0 ? Math.max(hp[i], H.hp * .5) : H.hp, max: H.hp, scale: H.scale, score: score[i] || 0, combo: 0, comboT: 0, press: {}, buf: {} }); });
   furnish(g); spawnWave(g);
   return g;
 }
 
-/* crates, bins and what lies about */
+/* crates, stalls, benches and what lies about */
+const LOOT = ['cake', 'cookie', 'button', 'broom', 'cookie', 'pan', 'button', 'yarn', 'bat', 'blaster', 'cake', 'button'];
 function furnish(g) {
-  const loot = ['cake', 'cookie', 'button', 'broom', 'cookie', 'pan', 'button', 'yarn', 'bat', 'blaster', 'cake', 'button'];
+  const set = PROPSET[g.S.place.id];
+  const free = (x, z, r) => !g.props.some(p => Math.hypot(p.x - x, p.z - z) < p.r + r + .12);
+  const put = (kind, x, z, sg) => { const P = PROPS[kind]; if (!free(x, z, P.r)) return false; const n = g.props.length;
+    g.props.push({ id: ids++, x, z, r: P.r, hp: P.hp, kind, drop: P.loot || (n % 3 === 0) ? LOOT[(g.stage * 3 + sg * 5 + n * 7) % LOOT.length] : null, seg: sg, dead: false, shake: 0 }); return true; };
   for (let sg = 0; sg < g.S.segs.length; sg++) {
-    const n = 3 + Math.floor(g.rnd() * 2);
-    for (let i = 0; i < n; i++) {
-      const side = i % 2 ? 1 : -1, x = side * (HALF - .7 - g.rnd() * 1.1), z = -sg * SEG - 2.2 - g.rnd() * (SEG - 4);
-      if (g.props.some(p => Math.hypot(p.x - x, p.z - z) < 1.4)) continue;
-      g.props.push({ id: ids++, x, z, r: .5, hp: 14, kind: Math.floor(g.rnd() * 3), drop: loot[(g.stage * 3 + sg * 5 + i * 7) % loot.length], seg: sg, dead: false, shake: 0 });
+    const back = -(sg + 1) * SEG;
+    let side = 1, k = g.stage * 2 + sg * 3;
+    /* both kerbs are crowded */
+    for (let tries = 0, got = 0; tries < 60 && got < 10; tries++) {
+      const kind = set[k % set.length], P = PROPS[kind]; side = -side;
+      const x = side * (HALF - P.r * .6 - g.rnd() * 1.7), z = back + 1.3 + g.rnd() * (SEG - 3.2);
+      if (put(kind, x, z, sg)) { got++; k++; }
     }
+    /* and a few things out in the open, clear of where the fighters start */
+    for (let i = 0; i < 2; i++) { const x = (i ? 1 : -1) * (1.5 + g.rnd() * 1.4), z = back + 2.5 + g.rnd() * (SEG - 6); put(['keg', 'pot', 'chair', 'crate'][(g.stage + sg + i) % 4], x, z, sg); }
   }
   g.items.push({ id: ids++, kind: ['broom', 'bat', 'pan'][g.stage % 3], x: 2.6, z: -5.5, uses: 0 });
 }
@@ -79,9 +87,22 @@ function hurt(g, t, dmg, from, push, down) {
 function release(g, a) { if (a.holding) { if (a.holding.st === 'held') set(a.holding, 'idle'); a.holding = null; } }
 function dropHeld(g, a) { if (a.weapon) { g.items.push({ id: ids++, kind: a.weapon, x: clamp(a.x + .6, -HALF, HALF), z: a.z, uses: a.ammo, wait: .5 }); a.weapon = null; a.ammo = 0; } }
 
+/* pieces fly, snacks spill, and a fizz keg takes its neighbours with it */
+function burstAt(g, kind, x, z, from) {
+  const P = PROPS[kind]; g.events.push({ t: 'break', x, y: .5, z, kind, stuff: P.stuff, c: P.c });
+  if (!P.blast) return;
+  g.events.push({ t: 'boom', x, z, r: P.blast });
+  for (const f of g.foes) if (f.hp > 0 && Math.hypot(f.x - x, f.z - z) < P.blast) hurt(g, f, 30, { x, z, player: true, score: 0, combo: 0 }, 7, true);
+  for (const q of g.props) if (!q.dead && Math.hypot(q.x - x, q.z - z) < P.blast * .8) smash(g, q, 30, from);
+}
 function smash(g, p, dmg, from) {
-  p.hp -= dmg; p.shake = .2; g.events.push({ t: 'thud', x: p.x, y: .6, z: p.z });
-  if (p.hp <= 0) { p.dead = true; g.broken++; g.events.push({ t: 'break', x: p.x, y: .5, z: p.z, kind: p.kind }); g.items.push({ id: ids++, kind: p.drop, x: p.x, z: p.z, uses: 0, wait: .3 }); if (from && from.player) from.score += 100; }
+  if (p.dead) return;
+  const P = PROPS[p.kind]; p.hp -= dmg; p.shake = .2; g.events.push({ t: 'thud', x: p.x, y: .6, z: p.z, c: P.c });
+  if (p.hp > 0) return;
+  p.dead = true; g.broken++; if (from && from.player) from.score += 100;
+  if (p.drop) { const n = P.loot || 1; for (let i = 0; i < n; i++) g.items.push({ id: ids++, kind: i ? ['cookie', 'button', 'cake', 'button'][(i + p.id) % 4] : p.drop, x: clamp(p.x + (i ? Math.cos(i * 2.1) * .9 : 0), -HALF, HALF), z: p.z + (i ? Math.sin(i * 2.1) * .9 : 0), uses: 0, wait: .3 }); }
+  if (P.leaves) g.items.push({ id: ids++, kind: P.leaves, x: clamp(p.x * .85, -HALF, HALF), z: p.z + .4, uses: 0, wait: .35 });
+  burstAt(g, p.kind, p.x, p.z, from);
 }
 
 /* everything a swing can reach, once each */
@@ -100,6 +121,7 @@ function startPlayerMove(g, a, name) {
   else g.events.push({ t: 'swing', x: a.x, z: a.z, move: name });
 }
 
+export const liftable = (g, a) => { let best = null, bd = 1e9; for (const q of g.props) { if (q.dead || !WEAPONS[q.kind]) continue; const d = Math.hypot(q.x - a.x, q.z - a.z) - q.r; if (d < .75 && d < bd) { bd = d; best = q; } } return best; };
 const nearestItem = (g, a) => g.items.find(i => !(i.wait > 0) && WEAPONS[i.kind] && Math.hypot(i.x - a.x, i.z - a.z) < .85);
 
 function player(g, p, inp, dt) {
@@ -121,8 +143,8 @@ function player(g, p, inp, dt) {
     const M = MOVES[p.move], W = p.weapon && WEAPONS[p.weapon];
     if (p.t >= M.a && p.t <= M.b) {
       if (p.move === 'shoot') { if (!p.hit.size && W) { p.hit.add(0); shoot(g, p, 'button', 17, W.dmg * p.H.power); if (--p.ammo <= 0) p.weapon = null; } }
-      else if (p.move === 'throw') { if (!p.hit.size && W && W.thrown) { p.hit.add(0); shoot(g, p, 'yarn', 12, W.dmg * p.H.power); if (--p.ammo <= 0) p.weapon = null; } }
-      else if (p.move === 'swing' && W) { const before = p.hit.size; strike(g, p, M, W.dmg * p.H.power, W.reach); if (!before && p.hit.size && --p.ammo <= 0) { g.events.push({ t: 'break', x: p.x, y: 1, z: p.z, kind: 3 }); p.weapon = null; } }
+      else if (p.move === 'throw') { if (!p.hit.size && W && W.thrown) { p.hit.add(0); if (W.over) { shoot(g, p, 'obj', 11, W.dmg * p.H.power); const s = g.shots[g.shots.length - 1]; s.obj = p.weapon; s.pierce = W.pierce; s.y = 1.6 * p.scale; } else shoot(g, p, 'yarn', 12, W.dmg * p.H.power); if (--p.ammo <= 0) p.weapon = null; } }
+      else if (p.move === 'swing' && W) { const before = p.hit.size; strike(g, p, M, W.dmg * p.H.power, W.reach); if (!before && p.hit.size && --p.ammo <= 0) { const P = PROPS[p.weapon]; g.events.push({ t: 'break', x: p.x, y: 1, z: p.z, stuff: P ? P.stuff : 'wood', c: P ? P.c : '#a87a48' }); p.weapon = null; } }
       else strike(g, p, M, M.dmg * p.H.power);
     }
     /* press again in time and the punches run on */
@@ -137,8 +159,8 @@ function player(g, p, inp, dt) {
     else if (take('grab') && p.y <= 0) {
       const t = g.foes.find(f => f.hp > 0 && !f.boss && !(f.F.heavy && p.H.power < 1.2) && /idle|walk|hurt|block/.test(f.st) && Math.hypot(f.x - p.x, f.z - p.z) < 1.35);
       if (t) { p.holding = t; p.knees = 0; p.face = Math.atan2(t.x - p.x, t.z - p.z); set(p, 'grab'); set(t, 'held'); g.events.push({ t: 'grab', x: p.x, z: p.z }); }
-      else { const it = nearestItem(g, p); if (it) pickUp(g, p, it); else if (p.weapon) dropHeld(g, p); }
-    } else if (take('kick')) { if (p.y > 0) startPlayerMove(g, p, 'air'); else startPlayerMove(g, p, 'kick'); }
+      else { const it = nearestItem(g, p), q = !it && !p.weapon && liftable(g, p); if (it) pickUp(g, p, it); else if (q) { q.dead = true; p.weapon = q.kind; p.ammo = WEAPONS[q.kind].uses; p.face = Math.atan2(q.x - p.x, q.z - p.z); g.events.push({ t: 'take', x: p.x, z: p.z, kind: q.kind }); } else if (p.weapon) dropHeld(g, p); }
+    } else if (take('kick')) { if (p.y > 0) startPlayerMove(g, p, 'air'); else if (p.weapon && WEAPONS[p.weapon].over) { aim(g, p, 9); startPlayerMove(g, p, 'throw'); } else startPlayerMove(g, p, 'kick'); }
     else if (take('attack')) {
       const it = p.y <= 0 && !p.weapon && nearestItem(g, p);
       if (it) pickUp(g, p, it);
@@ -208,6 +230,24 @@ function physics(g, a, dt) {
 }
 function hurt2(g, t, dmg, from) { t.hp = Math.max(0, t.hp - dmg); t.flash = .14; g.events.push({ t: 'hit', x: t.x, y: .4, z: t.z, dmg: Math.round(dmg), heavy: true, id: t.id }); if (from) { from.score += Math.round(dmg) * 10; if (t.hp <= 0) from.score += t.F.score; } if (t.hp <= 0) g.events.push({ t: 'defeat', x: t.x, y: .5, z: t.z }); }
 
+/* now and then something tears across: a warning first, then jump it or get out of the way */
+function hazard(g, dt) {
+  const h = g.haz;
+  if (!h) {
+    if (g.open || (g.boss && g.boss.hp > 0) || !g.foes.some(f => f.hp > 0)) return;
+    if ((g.hazT -= dt) > 0) return;
+    const p = g.players.find(q => q.hp > 0); if (!p) return;
+    const dir = g.rnd() < .5 ? 1 : -1;
+    g.haz = { dir, x: -dir * (HALF + 2.2), z: clamp(p.z, -(g.seg + 1) * SEG + 1.4, -g.seg * SEG - 1.4), warn: 1.3, hit: new Set() };
+    g.events.push({ t: 'hazwarn', x: g.haz.x, z: g.haz.z }); return;
+  }
+  if (h.warn > 0) { h.warn -= dt; if (h.warn <= 0) g.events.push({ t: 'haz', x: h.x, z: h.z }); return; }
+  h.x += h.dir * 10 * dt;
+  for (const a of g.players.concat(g.foes)) if (a.hp > 0 && !(a.player && g.difficulty === 'easy') && !h.hit.has(a.id) && a.y < .65 && Math.abs(a.z - h.z) < .75 && Math.abs(a.x - h.x) < .75) { h.hit.add(a.id); if (a.st === 'grab') release(g, a); hurt(g, a, a.player ? 9 : 24, { x: h.x - h.dir, z: a.z, score: 0, combo: 0 }, 6, true); }
+  for (const q of g.props) if (!q.dead && Math.abs(q.z - h.z) < .7 && Math.abs(q.x - h.x) < .7) smash(g, q, 99, null);
+  if (Math.abs(h.x) > HALF + 2.4) { g.haz = null; g.hazT = 11 + g.rnd() * 7; }
+}
+
 export function step(g, inputs, dt = DT) {
   g.events.length = 0; g.t += dt;
   if (g.status !== 'play') return g;
@@ -217,6 +257,14 @@ export function step(g, inputs, dt = DT) {
   for (const a of g.foes) physics(g, a, dt);
   for (const s of g.shots) {
     s.t += dt; s.x += s.vx * dt; s.z += s.vz * dt;
+    if (s.kind === 'obj') { /* a thrown thing ploughs through, then shatters */
+      s.y = Math.max(.45, s.y - dt * 2.4);
+      for (const t of g.foes) if (!s.done && t.hp > 0 && !s.hit.has(t.id) && Math.hypot(t.x - s.x, t.z - s.z) < .6 + .25 * t.scale) { s.hit.add(t.id); if (hurt(g, t, s.dmg, { x: s.x - s.vx * .1, z: s.z - s.vz * .1, player: true, score: 0, combo: 0 }, 7, true)) { s.owner.score += Math.round(s.dmg) * 10; if (t.hp <= 0 && t.F) s.owner.score += t.F.score; if (--s.pierce <= 0) s.done = true; } }
+      for (const q of g.props) if (!s.done && !q.dead && Math.hypot(q.x - s.x, q.z - s.z) < q.r + .35) { smash(g, q, s.dmg, s.owner); if (--s.pierce <= 0) s.done = true; }
+      if (s.t > .9 || Math.abs(s.x) > HALF + .3) s.done = true;
+      if (s.done) burstAt(g, s.obj, s.x, s.z, s.owner);
+      continue;
+    }
     const list = s.owner.player ? g.foes : g.players;
     for (const t of list) if (!s.done && t.hp > 0 && Math.hypot(t.x - s.x, t.z - s.z) < .35 + .25 * t.scale && s.y > t.y && s.y < t.y + 1.7 * t.scale) { if (hurt(g, t, s.dmg, { x: s.x - s.vx * .1, z: s.z - s.vz * .1, player: s.owner.player, score: 0, combo: 0 }, 4, s.kind !== 'button')) { s.done = true; if (s.owner.player) { s.owner.score += Math.round(s.dmg) * 10; if (t.hp <= 0 && t.F) s.owner.score += t.F.score; } } }
     if (s.owner.player) for (const p of g.props) if (!s.done && !p.dead && Math.hypot(p.x - s.x, p.z - s.z) < p.r + .1) { smash(g, p, s.dmg, s.owner); s.done = true; }
@@ -224,6 +272,7 @@ export function step(g, inputs, dt = DT) {
   }
   g.shots = g.shots.filter(s => !s.done);
   for (const p of g.props) p.shake = Math.max(0, p.shake - dt);
+  hazard(g, dt);
   /* treats are taken by walking over them */
   for (const it of g.items.slice()) {
     if (it.wait > 0) { it.wait -= dt; continue; }
@@ -239,11 +288,11 @@ export function step(g, inputs, dt = DT) {
     if (alive <= (g.S.segs[g.seg][g.wave + 1] && !g.boss ? 1 : 0) && g.S.segs[g.seg][g.wave + 1]) { g.wave++; spawnWave(g); }
     else if (!alive && !g.foes.length) {
       if (g.seg < g.S.segs.length - 1) { g.open = true; g.events.push({ t: 'go' }); }
-      else { g.clearT += dt; if (g.clearT > .8) { g.status = 'clear'; g.bonus = g.broken * 250; g.players.forEach(p => { p.score += g.bonus; }); g.events.push({ t: 'clear' }); } }
+      else { g.clearT += dt; if (g.clearT > .8) { g.status = 'clear'; g.bonus = g.broken * 100; g.players.forEach(p => { p.score += g.bonus; }); g.events.push({ t: 'clear' }); } }
     }
   } else {
     const lead = Math.min(...g.players.filter(p => p.hp > 0).map(p => p.z));
-    if (lead < -(g.seg + 1) * SEG - 1.2) { g.seg++; g.wave = 0; g.open = false; g.players.forEach(p => { if (p.z > -g.seg * SEG) p.z = -g.seg * SEG - .4; }); spawnWave(g); }
+    if (lead < -(g.seg + 1) * SEG - 1.2) { g.seg++; g.wave = 0; g.open = false; g.haz = null; g.hazT = 5; g.players.forEach(p => { if (p.z > -g.seg * SEG) p.z = -g.seg * SEG - .4; }); spawnWave(g); }
   }
   if (g.players.every(p => p.hp <= 0 && (p.st === 'dead' || p.st === 'down') && p.t > 1)) { g.status = 'over'; g.events.push({ t: 'over' }); }
   return g;

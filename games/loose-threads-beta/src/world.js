@@ -31,8 +31,8 @@ export function buildStage(stage, density = 1) {
   const button = (x, y, z, r, c, o = {}) => { cyl(m.paint, r, r, r * .25, x, y, z, Object.assign({ c, seg: 22 }, o)); };
   const thread = (pts, c, r = .03) => b.tube(m.felt, pts, r, { c, n: pts.length * 7 });
   const lamp = (x, z, h = 3, c = '#ffcf8a', post = '#2b2a30') => { cyl(m.metal, .06, .1, h, x, 0, z, { c: post }); cyl(m.metal, .2, .24, .14, x, 0, z, { c: post }); sph(m.lit, .2, x, h + .12, z, { c }); cyl(m.metal, .08, .28, .16, x, h + .26, z, { c: post }); lamps.push([x * .92, h, z, c, 14, 9]); };
-  const crate = (x, z, s, y = 0, ry = 0) => { box(m.planks, s, s, s, x, y, z, { c: '#c99a60', ry }); for (const k of [-1, 1]) box(m.planks, s + .03, .08, s + .03, x, y + s / 2 + k * s * .36 - .04, z, { c: '#8a6236', ry }); };
-  const barrel = (x, z, c) => { cyl(m.paint, .4, .4, 1.0, x, 0, z, { c, seg: 18 }); for (const y of [.2, .75]) b.tor(m.metal, .41, .025, x, y, z, { rx: PI / 2, c: '#55585f' }); };
+  const crate = (x, z, s, y = 0, ry = 0) => { if (!y && Math.abs(x) < W) return; box(m.planks, s, s, s, x, y, z, { c: '#c99a60', ry }); for (const k of [-1, 1]) box(m.planks, s + .03, .08, s + .03, x, y + s / 2 + k * s * .36 - .04, z, { c: '#8a6236', ry }); };
+  const barrel = (x, z, c) => { if (Math.abs(x) < W) return; cyl(m.paint, .4, .4, 1.0, x, 0, z, { c, seg: 18 }); for (const y of [.2, .75]) b.tor(m.metal, .41, .025, x, y, z, { rx: PI / 2, c: '#55585f' }); };
   const bush = (x, z, s, c) => { for (let i = 0; i < 6; i++) sph(m.felt, s * rr(.4, .7), x + rr(-s, s) * .6, s * rr(.2, .6), z + rr(-s, s) * .6, { c: col(c, rr(.8, 1.15)), seg: 10 }); };
   const tree = (x, z, h, c) => { cyl(m.felt, .12, .24, h, x, 0, z, { c: '#6a4a30', seg: 9 }); for (let i = 0; i < 9; i++) sph(m.felt, rr(.6, 1.15), x + rr(-1, 1), h + rr(-.4, 1.2), z + rr(-1, 1), { c: col(c, rr(.75, 1.2)), seg: 11 }); };
   const house = (x, z, w, h, d, wall, roof, side) => { box(pick([m.brick, m.plaster]), w, h, d, x, 0, z, { c: wall }); box(m.slate, w + .25, .22, d + .25, x, h, z, { c: roof }); box(m.plaster, w + .08, .18, d + .08, x, 1.9, z, { c: '#efe6d2' });
@@ -70,7 +70,7 @@ export function buildStage(stage, density = 1) {
     for (let z = z0 - 2; z > z1; z -= 3.6) for (const s of [-1, 1]) { house(s * (W + 2.6), z, 3.4, rr(3.8, 6.2), 3.5, pick(['#d98a62', '#e8c070', '#9ab8a8', '#c87a7a', '#e8e0cc', '#8aa0c8']), pick(['#8a3a30', '#3a4a5a', '#5a6a4a']), s); if (R() < .85) shopfront(z, s, ''); }
     for (let z = -6; z > z1; z -= 9) { bunting(z, 5.2); lamp(-W + .55, z - 3, 3.1, '#fff0c8', '#2a4a44'); }
     if (si === 1) for (let z = -4; z > z1; z -= 4) for (const s of [-1, 1]) { cyl(m.metal, .06, .06, 4.6, s * (W - .15), 0, z, { c: '#2a4a44' }); for (let k = -3; k <= 3; k++) box(m.felt, 1.5, .05, .55, s * (W - .8), 4.3 - .25, z + k * .55, { c: k % 2 ? '#f4ead6' : '#c0453a', rz: s * .25 }); }
-    if (si === 2) for (let z = -5; z > z1; z -= 7.5) { const s = R() < .5 ? -1 : 1; crate(s * (W - .4), z, .8, 0, rr(0, 1)); crate(s * (W - .4), z - .9, .75); crate(s * (W - .45), z - .4, .62, .8, .5); }
+    if (si === 2) for (let z = -5; z > z1; z -= 7.5) { const s = R() < .5 ? -1 : 1;  }
     /* a great button clock at the end of the street */
     box(m.brick, 3.2, 9, 3, 0, 0, z1 - 3, { c: '#c8705a' }); button(0, 6.6, z1 - 1.4, 1.35, '#f4ecd8', { rx: PI / 2, mid: 1 }); for (const [x, y] of [[-.35, .35], [.35, .35], [-.35, -.35], [.35, -.35]]) button(x, 6.6 + y, z1 - 1.2, .16, '#7a2c30', { rx: PI / 2, mid: 1 }); b.cyl(m.slate, 0, 2.5, 2.4, 0, 10.2, z1 - 3, { c: '#3a4a5a', seg: 4, ry: PI / 4 });
     skyline('#8aa0b8', '#a8b4c0', false, z1 - 16);
@@ -80,7 +80,7 @@ export function buildStage(stage, density = 1) {
     for (let i = 0; i < some(420); i++) { const x = rr(-W - 3, W + 3), z = rr(z1 - 2, z0); if (Math.abs(x) < 2.4) continue; for (let k = 0; k < 3; k++) b.cyl(m.felt, 0, .035, rr(.14, .32), x + rr(-.15, .15), 0, z + rr(-.15, .15), { c: col('#77ad4a', rr(.8, 1.25)), seg: 4, rz: rr(-.3, .3) }); if (R() < .12) sph(m.felt, .055, x, .26, z, { c: pick(['#f0e8f0', '#f2c23e', '#e8789a', '#9a8ae8']), seg: 8 }); }
     for (const s of [-1, 1]) rail(s * W, z0, z0 - z1, '#1c2030');
     for (let z = z0 - 1; z > z1 - 8; z -= 2.6) for (const s of [-1, 1]) { tree(s * (W + rr(1.4, 3)), z + rr(-1, 1), rr(1.8, 3.2), '#3f6a48'); if (R() < .5) bush(s * (W + .6), z, rr(.4, .8), '#356040'); if (R() < .35) tree(s * (W + rr(5, 8)), z, rr(2.5, 4), '#2c4a3c'); }
-    for (let z = -3; z > z1; z -= 7) { const s = Math.round(-z / 7) % 2 ? 1 : -1; lamp(s * (W - .7), z, 2.8, '#ffb85a'); box(m.planks, .55, .1, 1.8, -s * (W - .55), .45, z - 2, { c: '#8a5a30' }); box(m.planks, .1, .55, 1.8, -s * (W - .25), .55, z - 2, { c: '#8a5a30' }); for (const k of [-.75, .75]) box(m.metal, .5, .45, .08, -s * (W - .55), 0, z - 2 + k, { c: '#22242c' }); }
+    for (let z = -3; z > z1; z -= 7) { const s = Math.round(-z / 7) % 2 ? 1 : -1; lamp(s * (W - .7), z, 2.8, '#ffb85a'); }
     /* lanterns on a line, and a moon like a shirt button */
     for (let z = -8; z > z1; z -= 11) { const pts = []; for (let i = 0; i <= 6; i++) pts.push([-W + i * W / 3, 5.3 - Math.sin(i / 6 * PI) * .7, z]); thread(pts, '#3a2a20', .018); for (let i = 1; i < 6; i++) { const x = -W + i * W / 3, y = 5.3 - Math.sin(i / 6 * PI) * .7 - .3; sph(m.lit, .2, x, y, z, { c: pick(['#ffb040', '#ff7a50', '#ffd860']), sy: 1.25 }); cyl(m.metal, .1, .1, .06, x, y + .22, z, { c: '#4a2a20' }); } lamps.push([0, 3.4, z, '#ff9a50', 10, 9]); }
     button(-9, 11, z1 - 22, 2.4, '#f4f0dc', { rx: PI / 2, mid: 1 }); for (const [x, y] of [[-.6, .6], [.6, .6], [-.6, -.6], [.6, -.6]]) button(-9 + x, 11 + y, z1 - 21.6, .28, '#8a90b0', { rx: PI / 2, mid: 1 });
@@ -106,15 +106,14 @@ export function buildStage(stage, density = 1) {
       /* right: tiled wall and posters. left: the drop to the rails, with a train standing in it */
       for (let z = z0 - 1; z > z1; z -= 2) { const x = W + .35; box(m.plaster, .5, 4.6, 2, x, 0, z, { c: '#d8e8d8' }); for (let y = .2; y < 1.9; y += .34) box(m.paint, .06, .3, 1.94, x - .28, y, z, { c: (y * 3 | 0) % 2 ? '#2f7a5a' : '#3a8a68' }); if (R() < .4) { box(m.paint, .08, 1.3, 1.1, x - .3, 2.1, z, { c: pick(['#e8b040', '#c04a6a', '#3a70b0']) }); spool(x - .34, 2.3, z, .5, pick(['#f4ecd8', '#2a2a40'])); } }
       for (let z = z0; z > z1; z -= 5.2) { box(m.paint, .2, 2.0, 4.8, -W - 2.2, .2, z, { c: si ? '#2f5a9a' : '#b0b8c0' }); box(m.paint, .24, .3, 4.82, -W - 2.2, 1.0, z, { c: '#c0453a' }); for (let k = -1.6; k <= 1.6; k += 1.05) box(R() < .6 ? m.lit : m.glass, .1, .65, .8, -W - 2.08, 1.35, z + k, { c: '#ffe8b0' }); box(m.metal, .5, .12, 5.2, -W - .9, -.25, z, { c: '#8a6a50' }); box(m.metal, .5, .12, 5.2, -W - 1.9, -.25, z, { c: '#8a6a50' }); }
-      for (let z = -4; z > z1; z -= 6) { cyl(m.paint, .3, .3, 4.4, -(W - .1), 0, z, { c: '#2f7a5a', seg: 14 }); box(m.lit, 1.2, .1, .3, W - .2, 4.4, z - 2, { c: '#d8ffe8' }); lamps.push([1.5, 3.8, z - 2, '#d8ffe8', 14, 10]); box(m.planks, .5, .12, 1.8, W - .5, .45, z - 3, { c: '#3a66a0' }); box(m.metal, .4, .45, 1.5, W - .5, 0, z - 3, { c: '#30343c' }); }
+      for (let z = -4; z > z1; z -= 6) { cyl(m.paint, .3, .3, 4.4, -(W - .1), 0, z, { c: '#2f7a5a', seg: 14 }); box(m.lit, 1.2, .1, .3, W - .2, 4.4, z - 2, { c: '#d8ffe8' }); lamps.push([1.5, 3.8, z - 2, '#d8ffe8', 14, 10]); }
       for (let y = 0; y < 2; y++) b.tor(m.brick, 6 + y * .6, .35, 0, .2, z1 - 3 - y, { arc: PI, c: '#4a3a34', ts: 6, seg: 40 }); box(m.paint, 14, 7, .2, 0, -.5, z1 - 6, { c: '#06080a' }); for (const s of [-1, 1]) sph(m.lit, .2, s * .9, 1.6, z1 - 5.6, { c: '#fff0b0' });
       for (let i = 1; i < n; i++) { box(m.paint, 2.2, .6, .12, 0, 3.6, -i * SEG, { c: '#1f4a3a' }); for (const s of [-.6, 0, .6]) button(s, 3.9, -i * SEG + .09, .14, '#f2c23e', { rx: PI / 2, mid: 1 }); }
     }
     if (si !== 1) { for (let z = z0; z > z1; z -= .42) for (const k of [0, .24]) cyl(m.paint, .065, .075, .018, -(HALF - .55) + k, 0, z, { c: '#e8c02a', seg: 8 });
       for (let z = -7; z > z1; z -= 11) { box(m.metal, 2.6, .9, .14, 0, 4.7, z, { c: '#14161a' }); for (const s of [-1.1, 1.1]) box(m.metal, .05, .9, .05, s, 5.6, z, { c: '#40444c' }); for (let r = 0; r < 3; r++) for (let x = -1.1; x < 1.1; x += .17) if (R() < .7) box(m.lit, .11, .12, .02, x, 4.85 + r * .22, z + .08, { c: r === 2 ? '#ffd060' : '#80ffb0', r: 0 });
         button(W - .12, 3.3, z - 4, .55, '#f4f0e4', { rz: PI / 2, mid: 1 }); box(m.metal, .04, .36, .05, W - .2, 3.3, z - 4, { c: '#1a1a20' }); box(m.metal, .04, .05, .28, W - .2, 3.3, z - 3.88, { c: '#1a1a20' }); }
-      for (let z = -6; z > z1; z -= 9) { const x = W - .35; box(m.paint, .7, 1.9, 1.1, x, 0, z, { c: pick(['#c0453a', '#2f66a8', '#d89a2a']) }); box(m.lit, .04, 1.0, .8, x - .37, .7, z, { c: '#bfe8ff' }); for (let y = .85; y < 1.6; y += .28) for (let k = -.28; k <= .3; k += .28) sph(m.felt, .08, x - .42, y, z + k, { c: pick(['#e0483c', '#f2c23e', '#3f9a8a', '#f08aa4']), seg: 8 });
-        for (let i = 0; i < 3; i++) box(m.felt, .42, .3 + .12 * (i % 2), .6, W - .3, 0, z - 1.3 - i * .55, { c: pick(['#8a4a2a', '#2f5a6a', '#6a3a6a', '#b8902a']), ry: rr(-.2, .2), r: .06 }); } }
+    }
     pipes(-W - .1, 3.9, '#8a6a3a'); pipes(-W - .1, 3.55, '#5a6a70');
   } else if (id === 'docks') {
     floor(si === 0 ? m.planks : m.deck, m.planks, ['#b8a48e', '#a8b4b8', '#a09c94'][si], '#7a5a40', si === 0 ? 1.4 : 2.4); litter(['#c8a878', '#e8e0d0', '#6a5040'], 70);
@@ -174,13 +173,6 @@ export function skyDome(top, low) {
 }
 
 /* things to break, things to pick up, things in flight */
-export function propMesh(kind, place) {
-  const b = new B(), m = P();
-  if (kind === 0) { b.box(m.planks, .85, .85, .85, 0, 0, 0, { c: '#d8a05a' }); for (const y of [.02, .74]) b.box(m.planks, .9, .1, .9, 0, y, 0, { c: '#8a5a30' }); b.box(m.planks, .09, 1.05, .04, 0, -.1, .45, { c: '#8a5a30', rz: .75 }); }
-  else if (kind === 1) { b.lathe(m.paint, [[0, 0], [.22, 0], [.42, .3], [.36, .7], [.18, .88], [.27, 1.0], [.2, 1.0], [0, .9]], 0, 0, 0, { c: ['#3f8ac0', '#c0506a', '#e0a030'][place % 3], seg: 24 }); b.tor(m.paint, .41, .03, 0, .38, 0, { rx: PI / 2, c: '#f4ecd8' }); }
-  else { b.cyl(m.metal, .36, .32, .85, 0, 0, 0, { c: '#7a9a8a', seg: 20 }); b.cyl(m.metal, .41, .41, .09, 0, .85, 0, { c: '#5a7a6a', seg: 20 }); b.tor(m.metal, .1, .03, 0, .97, 0, { c: '#3a4a44', arc: PI }); }
-  return pm(b);
-}
 export function treatMesh(kind) {
   const b = new B(), m = P();
   if (kind === 'cake') { b.cyl(m.felt, .26, .26, .2, 0, 0, 0, { c: '#e8c080' }); b.cyl(m.felt, .27, .27, .07, 0, .2, 0, { c: '#f8e8ec' }); b.sph(m.paint, .08, 0, .33, 0, { c: '#d8283c' }); }

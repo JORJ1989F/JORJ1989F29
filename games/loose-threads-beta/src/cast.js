@@ -3,6 +3,7 @@
 import { THREE, B, mat, col, TAU } from '../gfx/kit.js';
 import { PX, rigFor, partMesh } from '../gfx/plush.js';
 import { MOVES, WEAPONS } from './data.js';
+import { propMesh } from './props.js';
 const PI = Math.PI;
 Object.assign(PX, { HATS: {}, ITEMS: {}, TOOLS: new Set(), SPECIES: {
   bear: { ears: 'round', snout: 'snout', tail: 'stub' }, bunny: { ears: 'long', snout: 'nose', tail: 'puff' }, cat: { ears: 'tri', snout: 'nose', tail: 'long' },
@@ -47,8 +48,11 @@ const CL = new Map();
 
 /* things a paw can hold, drawn along -y from the paw */
 export function weaponMesh(kind) {
+  if (WEAPONS[kind] && WEAPONS[kind].prop) { const g = new THREE.Group(), p = propMesh(kind, 1); if (WEAPONS[kind].over) g.add(p); else { p.rotation.x = Math.PI; p.scale.setScalar(.85); p.position.y = kind === 'chair' ? -.2 : -.15; g.add(p); } return g; }
   const b = new B(), f = felt(), g = shiny();
-  if (kind === 'broom') { b.cyl(f, .028, .028, 1.15, 0, -.9, 0, { c: 0x9a6a38 }); b.cyl(f, .06, .16, .28, 0, -1.18, 0, { c: 0xd8b24a, seg: 10 }); b.tor(f, .08, .018, 0, -.96, 0, { rx: PI / 2, c: 0xb0382c }); }
+  if (kind === 'plank') { b.box(f, .2, 1.5, .06, 0, -1.3, 0, { c: 0xa8703a }); for (const y of [-1.2, -.3]) b.sph(g, .025, 0, y, .04, { c: 0x55585f }); }
+  else if (kind === 'pipe') { b.cyl(g, .035, .045, 1.5, 0, -1.3, 0, { c: 0x3a3f48 }); b.cyl(g, .06, .18, .14, 0, -1.38, 0, { c: 0x3a3f48 }); b.sph(g, .11, 0, -1.4, 0, { c: 0xffd890 }); }
+  else if (kind === 'broom') { b.cyl(f, .028, .028, 1.15, 0, -.9, 0, { c: 0x9a6a38 }); b.cyl(f, .06, .16, .28, 0, -1.18, 0, { c: 0xd8b24a, seg: 10 }); b.tor(f, .08, .018, 0, -.96, 0, { rx: PI / 2, c: 0xb0382c }); }
   else if (kind === 'pan') { b.cyl(g, .026, .026, .4, 0, -.4, 0, { c: 0x2a2628 }); b.cyl(g, .22, .18, .07, 0, -.58, 0, { c: 0x55585f, rx: PI / 2, mid: 1, seg: 26 }); b.tor(g, .22, .022, 0, -.58, .035, { c: 0x8a8f98 }); }
   else if (kind === 'bat') { b.cyl(f, .035, .035, .3, 0, -.3, 0, { c: 0x2a2628 }); b.cyl(f, .06, .11, .7, 0, -1.0, 0, { c: 0x3a8ad0 }); b.sph(f, .11, 0, -1.0, 0, { c: 0x3a8ad0 }); }
   else if (kind === 'yarn') { b.sph(f, .17, 0, -.14, 0, { c: 0xd8486a }); for (let i = 0; i < 5; i++) b.tor(f, .165, .016, 0, -.14, 0, { rx: i * .7, ry: i * 1.3, c: 0xf07890 }); }
@@ -63,7 +67,7 @@ export class Toy {
     const b = partMesh(c.body), h = partMesh(c.head); this.rig.b[1].add(b); this.rig.b[2].add(h);
     this.o = this.rig.o; this.held = null; this.heldK = ''; this.hop = Math.random() * 7;
   }
-  hold(k) { if (k === this.heldK) return; if (this.held) this.rig.b[6].remove(this.held); this.heldK = k; this.held = null; if (k) { this.held = weaponMesh(k); this.held.position.set(.04, -.26, .06); this.rig.b[6].add(this.held); } }
+  hold(k) { if (k === this.heldK) return; if (this.held) this.held.removeFromParent(); this.heldK = k; this.held = null; if (k) { this.held = weaponMesh(k); if (WEAPONS[k].over) { this.held.position.set(0, 1.55, 0); this.o.add(this.held); } else { this.held.position.set(.04, -.26, .06); this.rig.b[6].add(this.held); } } }
   /* a: the fighter from the rules (or a stand-in with st, t, move, face, walk) */
   pose(a, t, dt, scale = 1) {
     const r = this.rig, moving = a.st === 'walk';
@@ -73,7 +77,7 @@ export class Toy {
     const b = r.b, arm = (j, x, z = 0, out = 0) => { b[j].rotation.set(x, 0, z); if (out) b[j].position.z += out; }, R = r.roll; R.rotation.set(0, 0, 0); R.position.set(0, 0, 0); r.turn.rotation.y = r.turn.rotation.y; let spin = 0;
     const breath = Math.sin((t + this.hop) * 3) * .018; b[1].scale.set(1 - breath * .5, 1 + breath, 1 - breath * .5);
     if (moving) { b[1].rotation.x = .12; b[1].rotation.z = Math.sin(a.walk * TAU) * .07; }
-    if (a.st === 'idle' || moving) { if (!moving) { arm(5, -.35, -.25); arm(6, -.35, .25); } if (this.heldK) arm(6, -.9, .2); }
+    if (a.st === 'idle' || moving) { if (!moving) { arm(5, -.35, -.25); arm(6, -.35, .25); } if (this.heldK) arm(6, -.9, .2); if (this.heldK && WEAPONS[this.heldK].over) { arm(5, -3.0, -.25); arm(6, -3.0, .25); b[5].scale.y = b[6].scale.y = 1.35; } }
     if (a.y > 0 && a.st !== 'down' && a.st !== 'thrown') { b[7].rotation.x = -.8; b[8].rotation.x = .35; arm(5, -.4, -1.1); arm(6, -.4, 1.1); }
     if (a.st === 'attack' && a.move) {
       const M = MOVES[a.move], wind = Math.min(1, a.t / Math.max(.01, M.a)), hit = a.t >= M.a ? 1 : 0, after = a.t > M.b ? Math.min(1, (a.t - M.b) / Math.max(.05, M.dur - M.b)) : 0, k = hit ? 1 - after : 0, back = hit ? 0 : wind;

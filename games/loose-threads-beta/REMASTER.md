@@ -245,3 +245,13 @@ running, with no error. It checked that each value is kept, not that each one ch
 
 Twelve tunes of 48 bars each and 32 effects, all made in code. Text is shown for every story line; there are no recorded voices.
 Measured over 15 seconds each: title -15.9, market -15.4, boss -16.2 LUFS (target -16). Nobody has listened to it.
+
+## Update: busier streets (26 December 2026)
+
+Asked for: more going on in every place, and props that can be destroyed or used as weapons.
+
+- About a dozen breakable things in every stretch, of eleven kinds. Eight can be lifted and then swung or thrown.
+- Fizz kegs burst and set off their neighbours. Benches leave a plank behind and lamp posts leave a post.
+- Each place has a street hazard with a warning first (it does not hurt players on Gentle).
+- Moving scenery and onlookers in all seven places.
+- On-screen button reminders, and a label when something can be lifted or picked up.

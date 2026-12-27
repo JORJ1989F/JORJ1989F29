@@ -34,7 +34,33 @@ export const WEAPONS = {
   pan:     { name: 'Frying pan',     uses: 12, reach: 1.7, dmg: 24 },
   bat:     { name: 'Foam bat',       uses: 18, reach: 1.9, dmg: 18 },
   yarn:    { name: 'Yarn ball',      uses: 3,  thrown: 1,  dmg: 18 },
-  blaster: { name: 'Button blaster', uses: 10, gun: 1,     dmg: 13 }
+  blaster: { name: 'Button blaster', uses: 10, gun: 1,     dmg: 13 },
+  plank:   { name: 'Loose plank',    uses: 9,  reach: 2.0, dmg: 20 },
+  pipe:    { name: 'Lamp post',      uses: 12, reach: 2.3, dmg: 22 },
+  /* things lifted off the street: swung, or held overhead and thrown */
+  chair:   { name: 'Chair',          uses: 7,  reach: 1.9, dmg: 22, prop: 1 },
+  sign:    { name: 'Shop sign',      uses: 10, reach: 2.1, dmg: 19, prop: 1 },
+  crate:   { name: 'Crate',          uses: 1,  thrown: 1, over: 1, dmg: 28, pierce: 3, prop: 1 },
+  barrel:  { name: 'Barrel',         uses: 1,  thrown: 1, over: 1, dmg: 26, pierce: 4, prop: 1 },
+  pot:     { name: 'Flower pot',     uses: 1,  thrown: 1, over: 1, dmg: 22, pierce: 1, prop: 1 },
+  bin:     { name: 'Bin',            uses: 1,  thrown: 1, over: 1, dmg: 24, pierce: 2, prop: 1 },
+  bench:   { name: 'Bench',          uses: 1,  thrown: 1, over: 1, dmg: 34, pierce: 6, prop: 1 },
+  keg:     { name: 'Fizz keg',       uses: 1,  thrown: 1, over: 1, dmg: 20, pierce: 1, prop: 1 }
+};
+
+/* what stands about: how much it takes to break, how wide it is, what it is made of */
+export const PROPS = {
+  crate:  { hp: 14, r: .48, stuff: 'wood',  c: '#c99a60' },
+  barrel: { hp: 16, r: .44, stuff: 'wood',  c: '#c0453a' },
+  pot:    { hp: 6,  r: .34, stuff: 'clay',  c: '#c87048' },
+  bin:    { hp: 18, r: .42, stuff: 'metal', c: '#7a9a8a' },
+  chair:  { hp: 10, r: .36, stuff: 'wood',  c: '#a86a38' },
+  sign:   { hp: 10, r: .34, stuff: 'wood',  c: '#e8c070' },
+  bench:  { hp: 24, r: .62, stuff: 'wood',  c: '#8a5a30', leaves: 'plank' },
+  keg:    { hp: 7,  r: .40, stuff: 'metal', c: '#e8483c', blast: 2.7 },
+  lamp:   { hp: 20, r: .30, stuff: 'metal', c: '#3a3f48', leaves: 'pipe' },
+  stall:  { hp: 48, r: .72, stuff: 'wood',  c: '#2f8a7a', loot: 3 },
+  vendor: { hp: 62, r: .66, stuff: 'metal', c: '#3a70c0', loot: 4 }
 };
 
 /* the gang: outline first, so each is told apart at a glance */
@@ -106,6 +132,19 @@ export const DIFF = {
   normal: { name: 'Standard', hp: 1,   dmg: 1,   rush: 2, continues: 3 },
   hard:   { name: 'Tough',    hp: 1.25, dmg: 1.3, rush: 3, continues: 3 }
 };
+
+/* what each place leaves lying about (names repeat to make them commoner) */
+export const PROPSET = {
+  tower:  ['pot', 'chair', 'pot', 'crate', 'bench', 'lamp', 'keg', 'bin', 'chair', 'vendor'],
+  market: ['crate', 'crate', 'barrel', 'sign', 'stall', 'pot', 'chair', 'keg', 'bin', 'stall'],
+  park:   ['bin', 'bench', 'pot', 'sign', 'lamp', 'barrel', 'keg', 'bench', 'pot', 'stall'],
+  under:  ['bin', 'bench', 'vendor', 'crate', 'sign', 'keg', 'chair', 'crate', 'bin', 'barrel'],
+  docks:  ['barrel', 'crate', 'barrel', 'crate', 'keg', 'sign', 'lamp', 'bench', 'bin', 'stall'],
+  rig:    ['barrel', 'keg', 'crate', 'bin', 'keg', 'lamp', 'chair', 'barrel', 'vendor', 'sign'],
+  works:  ['keg', 'barrel', 'crate', 'pot', 'keg', 'chair', 'lamp', 'bin', 'vendor', 'bench']
+};
+/* something that tears across the street now and then */
+export const HAZARD = { tower: 'A runaway spool', market: 'A runaway cart', park: 'A giant ball of yarn', under: 'A luggage trolley', docks: 'A rolling cargo drum', rig: 'A loose buoy', works: 'A thread saw' };
 
 /* story panels: [speaker, line]. 'hero' is whoever you picked */
 export const STORY = {
