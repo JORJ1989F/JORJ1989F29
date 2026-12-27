@@ -6,7 +6,7 @@ const fail = (msg, more) => { $('err').style.display = 'flex'; if (msg) $('errte
 window.LTFAIL = more => { fail(null, more); const again = e => { if (e.type !== 'keydown' || e.code === 'KeyR') location.reload(); }; addEventListener('pointerdown', again); addEventListener('keydown', again); };
 addEventListener('error', e => { if (!window.LTUP) window.LTFAIL(e.message); });
 const coarse = matchMedia('(pointer:coarse)').matches;
-function recommend() {
+function recommend() { return 0; // Quick for everybody
   const cores = navigator.hardwareConcurrency || 4, mem = navigator.deviceMemory || (coarse ? 4 : 8);
   if (cores <= 2 || mem <= 2) return 0;
   if (coarse || cores <= 4 || mem <= 4) return 1;

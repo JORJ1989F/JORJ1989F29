@@ -2,7 +2,8 @@
    Relief lets painted shapes catch light from one side, and depth shades where a bright shape meets a dark one.
    Produced by Jack Orville Rose Jr. <script src="../shared/glowfx.js" data-for="#c" data-look='{"relief":0.5}'></script> attaches by itself. F8 switches it.
    GlowFX.attach(canvas, {bloom, knee, rays, haze, paper, grain, vig, sat, warm, pixel, sun:()=>[x,y]}); GlowFX.on = false shows the plain picture. */
-(function (g) { const G = g.GlowFX = { on: true }, me = document.currentScript; try { G.on = localStorage.getItem('glowfx') !== 'off' && localStorage.getItem('truelight') !== 'off'; } catch (e) {} if (new URLSearchParams(location.search).get('truelight') === 'off') G.on = false;
+/* "start":0 in data-look leaves it off until F8. */
+(function (g) { const G = g.GlowFX = { on: true }, me = document.currentScript, st = /"start":0/.test(me && me.dataset.look || ''); try { G.on = (localStorage.getItem('glowfx') || (st ? 'off' : 'on')) !== 'off' && localStorage.getItem('truelight') !== 'off'; } catch (e) {} if (new URLSearchParams(location.search).get('truelight') === 'off') G.on = false;
   G.toggle = () => { G.on = !G.on; try { localStorage.setItem('glowfx', G.on ? 'on' : 'off'); if (G.on) localStorage.setItem('truelight', 'auto'); } catch (e) {} return G.on; };
   addEventListener('keydown', e => { if (e.code === 'F8' && !e.repeat && !g.Truelight) { e.preventDefault(); G.toggle(); } });
   G.attach = function (src, o) { o = Object.assign({ bloom: .6, knee: .62, rays: 0, haze: 0, paper: 0, grain: .03, vig: .25, sat: 1.05, warm: 0, pixel: false, scan: 0, relief: 0, depth: 0, lx: -.6, ly: .8 }, o); const cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:fixed;pointer-events:none;z-index:' + (o.z || 1) + ';left:0;top:0'; const gl = cv.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' }); if (!gl) return null; src.after(cv); G.canvas = cv;

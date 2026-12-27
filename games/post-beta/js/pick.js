@@ -18,7 +18,7 @@
   const no = [null, null, null, null, null];
   if (!gl) no[0] = no[1] = no[2] = no[3] = no[4] = 'This browser has 3D graphics switched off.';
   else { if (maxRb < 3840 || maxTex < 4096) no[3] = 'This graphics card cannot draw a picture 3840 wide.'; if (soft) no[2] = no[3] = 'The browser is drawing without a graphics card.'; }
-  let rec = touch ? (mem && mem <= 3 ? 0 : 1) : soft ? 0 : (sw >= 3800 && cores >= 8 && !no[3]) ? 3 : 2;
+  let rec = 0; // Quick is picked out for everybody
   const failed = G.tried && !G.ok; if (failed) rec = 0;
   /* a start that never reached the title, or a lost picture last time, brings Quick forward */
   let focus = failed ? 0 : (G.pick != null && !no[G.pick] ? G.pick : rec); if (no[focus]) focus = no.findIndex(x => !x);

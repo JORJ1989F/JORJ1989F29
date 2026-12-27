@@ -3608,7 +3608,7 @@ class QuickSetupScene extends Scene {
 // 12. GAME OBJECT, TRANSITIONS, ACHIEVEMENTS, MAIN LOOP
 // =====================================================================
 const G = {
-  time: 0, quality: 2, textScale: 1, debug: false, alpha: 0, menuMem: {}, toasts: [], trans: null, scene: null, crashed: false, S: {},
+  time: 0, quality: 0, textScale: 1, debug: false, alpha: 0, menuMem: {}, toasts: [], trans: null, scene: null, crashed: false, S: {},
   init() {
     Save.load(); this.save = Save; this.bus = new Bus(); this.fx = new FX(); this.audio = window.SSAudio ? new window.SSAudio(() => Save.data.settings) : new AudioEngine(); if (this.audio.load) this.audio.load(''); this.tweens = new Tweens();
     this.canvas = document.getElementById('game'); this.ctx = this.canvas.getContext('2d');

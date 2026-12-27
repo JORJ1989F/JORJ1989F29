@@ -5,12 +5,13 @@
    2. Contact. The game's depth picture is read back to shade creases, corners and feet, and to bounce colour from one surface to the next.
    3. Film. Local contrast, soft highlights, calmer colour, a little sharpening and grain.
    The player can change it: localStorage.truelight = "auto" | "off" | "max", from the library's settings or with F8 in a game.
-   Look: detail, scale (repeats per unit), bump, gloss, ao, radius (units), reach (units), bounce, bloom, knee, clarity, film, calm, sharp, vig, grain, warm, expo, relief (for flat art: shapes catch light), post (0 = surfaces only), aa. */
+   Look: detail, scale (repeats per unit), bump, gloss, ao, radius (units), reach (units), bounce, bloom, knee, clarity, film, calm, sharp, vig, grain, warm, expo, relief (for flat art: shapes catch light), post (0 = surfaces only), aa,
+   start (0 = off until the player turns it on with F8, so the game runs well on slow computers and phones). */
 (function (g) {
   'use strict';
   const me = document.currentScript, base = me ? me.src.replace(/[^/]*$/, '') : '';
   const look = Object.assign({ detail: 1, scale: .4, bump: 1, gloss: 1, ao: 1, radius: .7, reach: 70, bounce: .5, bloom: .22, knee: .78, clarity: .3, film: .35, calm: .18, sharp: .25, vig: .18, grain: .014, warm: .12, expo: 1, post: 1, aa: 4, pm: 'projectionMatrix', only: '', relief: 0 }, (() => { try { return JSON.parse(me.dataset.look || '{}'); } catch (e) { console.warn('Truelight look:', e); return {}; } })());
-  const qs = new URLSearchParams(location.search); let mode = 'auto'; try { mode = localStorage.getItem('truelight') || 'auto'; } catch (e) {} if (qs.has('truelight')) mode = qs.get('truelight');
+  const qs = new URLSearchParams(location.search); let mode = look.start === 0 ? 'off' : 'auto'; try { mode = localStorage.getItem('truelight') || mode; } catch (e) {} if (qs.has('truelight')) mode = qs.get('truelight');
   const T = g.Truelight = { version: '1.0', look, get mode() { return mode; }, level: 2, stats: { programs: 0, skipped: 0, frames: 0 }, views: [] };
   if (mode === 'off') { keys(); return; }
   let ver = 1, go = 1; T.set = l => { T.level = l; go = l > 0 ? 1 : 0; ver++; T.views.forEach(v => v.again && v.again()); };

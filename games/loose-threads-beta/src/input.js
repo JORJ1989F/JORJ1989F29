@@ -69,6 +69,6 @@ export function read(player, players) {
   if (player === 0) { if (touch.x || touch.y) { o.x = touch.x; o.y = touch.y; } for (const a of ACTIONS) if (touch[a]) o[a] = true; }
   return o;
 }
-export function rumble(strength, ms) {
+export function rumble(strength, ms) {window.Rumble&&Rumble.phone(strength,ms);
   const r = opt.get('rumble'); if (!r || mode !== 'pad') return; for (const p of pads()) try { p.vibrationActuator && p.vibrationActuator.playEffect('dual-rumble', { duration: ms, strongMagnitude: strength * r / 2, weakMagnitude: strength * r / 3 }); } catch (e) { /* no motors */ }
 }
