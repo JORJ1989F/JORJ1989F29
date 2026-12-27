@@ -1,5 +1,5 @@
 // Models: reads the packs made in Blender and gives every surface one shared material, so a whole room is drawn in a handful of calls.
-import { THREE, BASE, gz, noise3, T, clamp, glob } from './kit.js';
+import { THREE, BASE, gz, noise3, T, clamp, glob, NET } from './kit.js';
 export const LAYERS = [['oak', 1.2], ['walnut', 1], ['pine', 1.2], ['weather', 1.6], ['marble', 1.2], ['stone', 1.4], ['rock', 1.6], ['brick', 1], ['plaster', 1.6], ['bark', 1], ['fabric', .3], ['leather', .5], ['brushed', .7], ['rust', 1.2], ['corr', 1.4], ['moss', .6], ['straw', .6], ['kraft', .8], ['clay', 1], ['snow', 1.2], ['quilt', .8], ['velvet', .4], ['worn', 1], ['sandst', 1.4]];
 const LX = {}; LAYERS.forEach(([n], i) => LX[n] = i);
 // family: roughness, metalness, picture layer, kind (0 plain 1 food 2 bread 3 cloth 4 creamy 5 brushed 6 wet), bucket
@@ -16,7 +16,7 @@ export const WIND = { value: .25 };
 export const U = { uWind: WIND, pC: { value: null }, pN: { value: null }, uN3: { value: null }, tT: T, uEx: { value: 1 } };
 const img = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(u)); i.src = BASE + u; });
 async function array(url, srgb) { const i = await img(url), S = i.width, N = i.height / S, c = document.createElement('canvas'); c.width = S; c.height = i.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, S, i.height).data; const t = new THREE.DataArrayTexture(new Uint8Array(d.buffer), S, S, N); t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.needsUpdate = true; return t; }
-export async function loadSheet() { const [a, b] = await Promise.all([array('tex/props_c.webp', true), array('tex/props_n.webp', false)]); U.pC.value = a; U.pN.value = b; U.uN3.value = noise3(); }
+let sheet = ''; export async function loadSheet(small) { const d = small ? 'tex/s/' : 'tex/'; if (sheet === d) return; sheet = d; NET.want += 2; let a, b; try { [a, b] = await Promise.all([array(d + 'props_c.webp', true), array(d + 'props_n.webp', false)]); } catch (e) { sheet = ''; throw e; } finally { NET.got += 2; } for (const t of [U.pC.value, U.pN.value]) if (t) t.dispose(); U.pC.value = a; U.pN.value = b; U.uN3.value = noise3(); }
 const WRAP = THREE.ShaderChunk.lights_physical_pars_fragment.replace('float dotNL = saturate( dot( geometryNormal, directLight.direction ) );', 'float dotNL = saturate( (dot( geometryNormal, directLight.direction )+wrapK)/(1.+wrapK) );').replace('reflectedLight.directSpecular += irradiance * BRDF_GGX', 'reflectedLight.directSpecular += saturate(dot(geometryNormal,directLight.direction))*directLight.color * BRDF_GGX');
 const mats = {};
 export function mat(b = 'solid') {

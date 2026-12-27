@@ -16,12 +16,12 @@ else if(ty<3.5){a=1.;}
 else if(ty<4.5){float s=max(0.,1.-abs(u.x)*abs(u.y)*210.)*smoothstep(1.,.1,r);a=max(s*s,smoothstep(.34,.0,r));o=c.rgb*lit*2.6;add=.8;}
 else{a=smoothstep(.5,.0,abs(u.y))*smoothstep(.5,.2,abs(u.x))*.7;}
 a*=c.a;if(a<.004)discard;gl_FragColor=vec4(o*a,a*(1.-add));}` });
-    this.mesh = new THREE.Mesh(g, this.m); this.mesh.frustumCulled = false; this.mesh.renderOrder = 12; this.n = 0;
+    this.mesh = new THREE.Mesh(g, this.m); this.mesh.frustumCulled = false; this.mesh.renderOrder = 12; this.n = 0; this.k = 1; // k: how many of the fight's puffs are shown
   }
   begin() { this.n = 0; }
   add(x, y, z, s, col, al, ty, rot = 0, a = 0, b = 0) { const i = this.n; if (i >= this.max) return; this.n++; const p = this.a.array, c = this.c.array, d = this.d.array, k = i * 4, q = typeof col === 'string' ? rgba(col) : col; p[k] = x; p[k + 1] = y; p[k + 2] = z; p[k + 3] = s; c[k] = q[0]; c[k + 1] = q[1]; c[k + 2] = q[2]; c[k + 3] = al * (q[3] ?? 1); d[k] = ty; d[k + 1] = rot; d[k + 2] = a; d[k + 3] = b; }
   // the game's own particle list: the screen's "up" is half height, half depth in the room
-  from(fx) { for (const q of fx.p) { if (!q.on) continue; const ty = TYPES[q.type]; if (ty === undefined) continue; const k = q.t / q.life, al = 1 - k * k; if (q.y0 === undefined || q.t0 > q.t) { q.y0 = q.y; } q.t0 = q.t; if (q.y0 < 118 && ty === 1) continue; const up = (q.y0 - q.y) * .01, sz = ty === 0 ? q.size * .030 : ty === 1 ? q.size * .036 : ty === 2 ? q.size * .017 : ty === 3 ? q.size * .014 : ty === 4 ? q.size * .034 : q.size * .012;
+  from(fx) { for (const q of fx.p) { if (!q.on || this.k < 1 && (q.rk ?? (q.rk = Math.random())) > this.k) continue; const ty = TYPES[q.type]; if (ty === undefined) continue; const k = q.t / q.life, al = 1 - k * k; if (q.y0 === undefined || q.t0 > q.t) { q.y0 = q.y; } q.t0 = q.t; if (q.y0 < 118 && ty === 1) continue; const up = (q.y0 - q.y) * .01, sz = ty === 0 ? q.size * .030 : ty === 1 ? q.size * .036 : ty === 2 ? q.size * .017 : ty === 3 ? q.size * .014 : ty === 4 ? q.size * .034 : q.size * .012;
       this.add(WX(q.x), Math.max(.03, .26 + up * .85), WZ(q.y0) - up * .25, sz, q.col, al, ty, q.rot, ty === 5 ? q.vx : (q.rot * .1), ty === 5 ? -q.vy : 0); } }
   end() { this.geo.instanceCount = this.n; this.mesh.visible = this.n > 0; if (this.n) { for (const a of [this.a, this.c, this.d]) { a.clearUpdateRanges(); a.addUpdateRange(0, this.n * 4); a.needsUpdate = true; } } }
 }

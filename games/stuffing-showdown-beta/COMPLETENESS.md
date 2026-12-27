@@ -14,11 +14,11 @@ This Beta is live early so it can be played while it grows. All the rules, toys,
 | Arenas | All 109 have a new design, centrepiece, light and crowd. See the list below |
 | Sound | New music, room sounds and effects are in. Footsteps, crowd and menu sounds, the sound settings and the sound test screen are still to come |
 | Menus and score display | New logo and typefaces. The new menus are still to come, so the first game's menus are used |
-| Settings | The first game's settings. The full list is still to come |
+| Settings | 33 graphics settings and 32 sound settings work inside the game. The new settings screens that show them are being built; until then the first game's list is used |
 | Controller, iPhone and iPad | As in the first game. The new work is still to come |
 | Loading and picture levels | As in the first game. The picture chooser is still to come |
 
-## Arenas: 109 in all, 1 finished, 29 rebuilt and looked at, 79 rebuilt but not looked at yet
+## Arenas: 109 in all, 1 finished, 108 rebuilt and looked at, 0 rebuilt but not looked at yet
 
 | Arena | Key | Where it stands |
 | --- | --- | --- |
@@ -32,105 +32,105 @@ This Beta is live early so it can be played while it grows. All the rules, toys,
 | Haunted Pantry | haunted | Rebuilt, last checks to do |
 | Space Galley | space | Rebuilt, last checks to do |
 | Cosy Cottage Kitchen | cottage | Rebuilt, last checks to do |
-| Grandma's Pantry | pantry | Rebuilt, not looked at yet |
-| Breakfast Nook | nook | Rebuilt, not looked at yet |
-| Sunday Bakery | bakery | Rebuilt, not looked at yet |
-| Farmhouse Kitchen | farmhouse | Rebuilt, not looked at yet |
-| Tea Room | tearoom | Rebuilt, not looked at yet |
-| Lemonade Stand | lemonade | Rebuilt, not looked at yet |
-| Cookie Factory Floor | cookiefactory | Rebuilt, not looked at yet |
-| Cereal Aisle | cereal | Rebuilt, not looked at yet |
-| Picnic Meadow Kitchen | picnic | Rebuilt, not looked at yet |
-| Pizzeria Parlor | pizzeria | Rebuilt, not looked at yet |
+| Grandma's Pantry | pantry | Rebuilt, last checks to do |
+| Breakfast Nook | nook | Rebuilt, last checks to do |
+| Sunday Bakery | bakery | Rebuilt, last checks to do |
+| Farmhouse Kitchen | farmhouse | Rebuilt, last checks to do |
+| Tea Room | tearoom | Rebuilt, last checks to do |
+| Lemonade Stand | lemonade | Rebuilt, last checks to do |
+| Cookie Factory Floor | cookiefactory | Rebuilt, last checks to do |
+| Cereal Aisle | cereal | Rebuilt, last checks to do |
+| Picnic Meadow Kitchen | picnic | Rebuilt, last checks to do |
+| Pizzeria Parlor | pizzeria | Rebuilt, last checks to do |
 | Sushi Bar | sushibar | Rebuilt, last checks to do |
 | Taco Truck | taco | Rebuilt, last checks to do |
-| Noodle Shop | noodle | Rebuilt, not looked at yet |
-| Burger Joint | burger | Rebuilt, not looked at yet |
-| Donut Dojo | donut | Rebuilt, not looked at yet |
+| Noodle Shop | noodle | Rebuilt, last checks to do |
+| Burger Joint | burger | Rebuilt, last checks to do |
+| Donut Dojo | donut | Rebuilt, last checks to do |
 | Candy Land Cavern | candy | Rebuilt, last checks to do |
-| Ice Cream Parlor | icecream | Rebuilt, not looked at yet |
-| Diner at 3 AM | diner3 | Rebuilt, not looked at yet |
-| Spice Market | spice | Rebuilt, not looked at yet |
-| Haunted Larder | larder | Rebuilt, not looked at yet |
-| Pumpkin Patch Kitchen | pumpkin | Rebuilt, not looked at yet |
-| Vampire Dinner Party | vampire | Rebuilt, not looked at yet |
-| Witch's Cauldron Café | witch | Rebuilt, not looked at yet |
+| Ice Cream Parlor | icecream | Rebuilt, last checks to do |
+| Diner at 3 AM | diner3 | Rebuilt, last checks to do |
+| Spice Market | spice | Rebuilt, last checks to do |
+| Haunted Larder | larder | Rebuilt, last checks to do |
+| Pumpkin Patch Kitchen | pumpkin | Rebuilt, last checks to do |
+| Vampire Dinner Party | vampire | Rebuilt, last checks to do |
+| Witch's Cauldron Café | witch | Rebuilt, last checks to do |
 | Graveyard Bakery | graveyard | Rebuilt, last checks to do |
 | Mad Scientist Lab | lab | Rebuilt, last checks to do |
-| Swamp Stew Shack | swamp | Rebuilt, not looked at yet |
-| Midnight Fridge | midfridge | Rebuilt, not looked at yet |
-| Moonlit Orchard | orchard | Rebuilt, not looked at yet |
-| Cobweb Cellar | cobweb | Rebuilt, not looked at yet |
+| Swamp Stew Shack | swamp | Rebuilt, last checks to do |
+| Midnight Fridge | midfridge | Rebuilt, last checks to do |
+| Moonlit Orchard | orchard | Rebuilt, last checks to do |
+| Cobweb Cellar | cobweb | Rebuilt, last checks to do |
 | Volcano Grill | volcano | Rebuilt, last checks to do |
-| Arctic Igloo Kitchen | igloo | Rebuilt, not looked at yet |
+| Arctic Igloo Kitchen | igloo | Rebuilt, last checks to do |
 | Underwater Galley | underwater | Rebuilt, last checks to do |
-| Space Station Galley | spacegalley | Rebuilt, not looked at yet |
+| Space Station Galley | spacegalley | Rebuilt, last checks to do |
 | Jungle Treehouse | treehouse | Rebuilt, last checks to do |
-| Desert Oasis Bakery | oasis | Rebuilt, not looked at yet |
+| Desert Oasis Bakery | oasis | Rebuilt, last checks to do |
 | Pirate Ship Galley | pirate | Rebuilt, last checks to do |
 | Castle Banquet Hall | castle | Rebuilt, last checks to do |
-| Cloud Kitchen | cloud | Rebuilt, not looked at yet |
-| Robot Factory | robot | Rebuilt, not looked at yet |
-| Giant's Kitchen | giant | Rebuilt, not looked at yet |
+| Cloud Kitchen | cloud | Rebuilt, last checks to do |
+| Robot Factory | robot | Rebuilt, last checks to do |
+| Giant's Kitchen | giant | Rebuilt, last checks to do |
 | Disco Dinner | disco | Rebuilt, last checks to do |
-| Neon Night Market | neon | Rebuilt, not looked at yet |
-| Royal Palace Feast | palace | Rebuilt, not looked at yet |
-| Clockwork Kitchen | clockwork | Rebuilt, not looked at yet |
-| Circus Big Top Café | circus | Rebuilt, not looked at yet |
-| Mega Microwave | microwave | Rebuilt, not looked at yet |
-| Retro Arcade Café | arcade | Rebuilt, not looked at yet |
-| Rainbow Sprinkle Studio | sprinkle | Rebuilt, not looked at yet |
-| Baron's Banana Lair | bananalair | Rebuilt, not looked at yet |
-| Grandma's Attic Kitchen | attic | Rebuilt, not looked at yet |
-| Log Cabin Kitchen | cabin | Rebuilt, not looked at yet |
+| Neon Night Market | neon | Rebuilt, last checks to do |
+| Royal Palace Feast | palace | Rebuilt, last checks to do |
+| Clockwork Kitchen | clockwork | Rebuilt, last checks to do |
+| Circus Big Top Café | circus | Rebuilt, last checks to do |
+| Mega Microwave | microwave | Rebuilt, last checks to do |
+| Retro Arcade Café | arcade | Rebuilt, last checks to do |
+| Rainbow Sprinkle Studio | sprinkle | Rebuilt, last checks to do |
+| Baron's Banana Lair | bananalair | Rebuilt, last checks to do |
+| Grandma's Attic Kitchen | attic | Rebuilt, last checks to do |
+| Log Cabin Kitchen | cabin | Rebuilt, last checks to do |
 | Greenhouse Café | greenhouse | Rebuilt, last checks to do |
-| Lighthouse Galley | lighthouse | Rebuilt, not looked at yet |
-| Elf Tree Bakery | treebakery | Rebuilt, not looked at yet |
-| Windmill Mill Room | windmill | Rebuilt, not looked at yet |
+| Lighthouse Galley | lighthouse | Rebuilt, last checks to do |
+| Elf Tree Bakery | treebakery | Rebuilt, last checks to do |
+| Windmill Mill Room | windmill | Rebuilt, last checks to do |
 | Beach Shack Grill | beach | Rebuilt, last checks to do |
-| Campfire Kitchen | camp | Rebuilt, not looked at yet |
+| Campfire Kitchen | camp | Rebuilt, last checks to do |
 | Library Tea Corner | library | Rebuilt, last checks to do |
-| Garden Gazebo | gazebo | Rebuilt, not looked at yet |
-| Paris Pâtisserie | paris | Rebuilt, not looked at yet |
+| Garden Gazebo | gazebo | Rebuilt, last checks to do |
+| Paris Pâtisserie | paris | Rebuilt, last checks to do |
 | Tokyo Ramen Alley | tokyo | Rebuilt, last checks to do |
-| Mexico Market Kitchen | mexico | Rebuilt, not looked at yet |
-| Curry House | india | Rebuilt, not looked at yet |
-| Italian Trattoria | italy | Rebuilt, not looked at yet |
-| Greek Taverna | greece | Rebuilt, not looked at yet |
-| Texas BBQ Pit | bbq | Rebuilt, not looked at yet |
-| Luau Kitchen | luau | Rebuilt, not looked at yet |
-| London Tea House | teahouse | Rebuilt, not looked at yet |
-| Moroccan Bazaar | bazaar | Rebuilt, not looked at yet |
-| Dungeon Mess Hall | dungeon | Rebuilt, not looked at yet |
-| Zombie Cafeteria | zombie | Rebuilt, not looked at yet |
-| Mummy's Pantry | mummy | Rebuilt, not looked at yet |
-| Alien Ship Kitchen | alien | Rebuilt, not looked at yet |
-| Gingerbread House | gingerhouse | Rebuilt, not looked at yet |
-| Toy Box Kitchen | toybox | Rebuilt, not looked at yet |
-| Bubble Bath Kitchen | bubblebath | Rebuilt, not looked at yet |
-| Wizard Tower Kitchen | wizardtower | Rebuilt, not looked at yet |
-| Cave Kitchen | cave | Rebuilt, not looked at yet |
+| Mexico Market Kitchen | mexico | Rebuilt, last checks to do |
+| Curry House | india | Rebuilt, last checks to do |
+| Italian Trattoria | italy | Rebuilt, last checks to do |
+| Greek Taverna | greece | Rebuilt, last checks to do |
+| Texas BBQ Pit | bbq | Rebuilt, last checks to do |
+| Luau Kitchen | luau | Rebuilt, last checks to do |
+| London Tea House | teahouse | Rebuilt, last checks to do |
+| Moroccan Bazaar | bazaar | Rebuilt, last checks to do |
+| Dungeon Mess Hall | dungeon | Rebuilt, last checks to do |
+| Zombie Cafeteria | zombie | Rebuilt, last checks to do |
+| Mummy's Pantry | mummy | Rebuilt, last checks to do |
+| Alien Ship Kitchen | alien | Rebuilt, last checks to do |
+| Gingerbread House | gingerhouse | Rebuilt, last checks to do |
+| Toy Box Kitchen | toybox | Rebuilt, last checks to do |
+| Bubble Bath Kitchen | bubblebath | Rebuilt, last checks to do |
+| Wizard Tower Kitchen | wizardtower | Rebuilt, last checks to do |
+| Cave Kitchen | cave | Rebuilt, last checks to do |
 | Phantom Opera Kitchen | opera | Rebuilt, last checks to do |
-| Lava Lake Lunch | lavalake | Rebuilt, not looked at yet |
-| Blizzard Bistro | blizzard | Rebuilt, not looked at yet |
+| Lava Lake Lunch | lavalake | Rebuilt, last checks to do |
+| Blizzard Bistro | blizzard | Rebuilt, last checks to do |
 | Submarine Galley | submarine | Rebuilt, last checks to do |
 | Moon Base Kitchen | moonbase | Rebuilt, last checks to do |
-| Train Dining Car | diningcar | Rebuilt, not looked at yet |
-| Skyscraper Rooftop | rooftop | Rebuilt, not looked at yet |
-| Biscuit Tin Fortress | biscuittin | Rebuilt, not looked at yet |
-| Stormy Ship Deck | stormdeck | Rebuilt, not looked at yet |
-| Dino Dig Diner | dinodig | Rebuilt, not looked at yet |
-| Chocolate River Factory | chocolate | Rebuilt, not looked at yet |
-| Airplane Galley | airplane | Rebuilt, not looked at yet |
+| Train Dining Car | diningcar | Rebuilt, last checks to do |
+| Skyscraper Rooftop | rooftop | Rebuilt, last checks to do |
+| Biscuit Tin Fortress | biscuittin | Rebuilt, last checks to do |
+| Stormy Ship Deck | stormdeck | Rebuilt, last checks to do |
+| Dino Dig Diner | dinodig | Rebuilt, last checks to do |
+| Chocolate River Factory | chocolate | Rebuilt, last checks to do |
+| Airplane Galley | airplane | Rebuilt, last checks to do |
 | Ice Palace Ballroom | icepalace | Rebuilt, last checks to do |
-| Casino Buffet | casino | Rebuilt, not looked at yet |
-| Theater Backstage Café | backstage | Rebuilt, not looked at yet |
-| Pinball Pantry | pinball | Rebuilt, not looked at yet |
+| Casino Buffet | casino | Rebuilt, last checks to do |
+| Theater Backstage Café | backstage | Rebuilt, last checks to do |
+| Pinball Pantry | pinball | Rebuilt, last checks to do |
 | Carnival Midway | carnival | Rebuilt, last checks to do |
-| Rainbow Road Café | rainbow | Rebuilt, not looked at yet |
-| Jelly Bean Jungle | jellybean | Rebuilt, not looked at yet |
-| Volcano Lair | volcanolair | Rebuilt, not looked at yet |
-| Grand Finale Kitchen | grandfinale | Rebuilt, not looked at yet |
+| Rainbow Road Café | rainbow | Rebuilt, last checks to do |
+| Jelly Bean Jungle | jellybean | Rebuilt, last checks to do |
+| Volcano Lair | volcanolair | Rebuilt, last checks to do |
+| Grand Finale Kitchen | grandfinale | Rebuilt, last checks to do |
 
 ## Carrying on with this work
 

@@ -3,7 +3,9 @@ import { THREE, clamp, lerp, damp, angDiff, noise3, gz, T, TAU, WX, WZ, glob } f
 const BONES = ['torso', 'head', 'armL', 'armR', 'legL', 'legR', 'earL', 'earR', 'tail', 'wingL', 'wingR', 'hat', 'eyeL', 'eyeR', 'lidL', 'lidR', 'mSmile', 'mOpen', 'mTongue', 'mO', 'mGrit', 'mWavy', 'xEyes', 'spiral', 'browL', 'browR'], ONBODY = { head: 1, armL: 1, armR: 1, tail: 1, wingL: 1, wingR: 1 };
 export const UNIT = .44; // metres per toy unit
 const packs = {};
-export const Q = { shells: 14 };
+export const Q = { shells: 14, fine: false, flash: 1 };
+const ALL = []; // every toy that has been read; those not in the room give their graphics memory back
+export function freeToys(used) { for (const H of ALL) if (!used.has(H)) for (const g of [H.g, H.d, H.gL, H.dL, H.sh]) g.dispose(); }
 export function loadToy(k) { return packs[k] || (packs[k] = gz('data/toys/' + k + '.bin').then(unpack)); }
 function unpack(buf) {
   const dv = new DataView(buf), hl = dv.getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))); let o = 4 + hl; const pad = n => (n + 3) & ~3;
@@ -15,7 +17,7 @@ function unpack(buf) {
   g.setAttribute('normal', il(Int8Array, A, 28, 8, 3, true)); g.setAttribute('aC', il(Uint8Array, A, 28, 12, 4, true)); g.setAttribute('skinIndex', il(Uint8Array, A, 28, 16, 4, false)); g.setAttribute('skinWeight', il(Uint8Array, A, 28, 20, 4, true)); g.setIndex(new THREE.BufferAttribute(I1, 1));
   const d = new THREE.BufferGeometry(); d.setAttribute('position', vec(E, H.m, 20, 0)); d.setAttribute('normal', il(Int8Array, E, 20, 8, 3, true)); d.setAttribute('aC', il(Uint8Array, E, 20, 12, 4, true)); d.setAttribute('aM', il(Uint8Array, E, 20, 16, 4, true));
   { const si = new Uint8Array(H.m * 4), sw = new Uint8Array(H.m * 4); for (let i = 0; i < H.m; i++) { si[i * 4] = E[i * 20 + 6]; sw[i * 4] = 255; } d.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); d.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4, true)); } d.setIndex(new THREE.BufferAttribute(I2, 1));
-  const sh = new THREE.InstancedBufferGeometry(); for (const k in g.attributes) sh.setAttribute(k, g.attributes[k]); sh.setIndex(g.index); H.g = g; H.d = d; H.sh = sh; const thin = (a, I) => { const q = new THREE.BufferGeometry(); for (const k in a.attributes) q.setAttribute(k, a.attributes[k]); q.setIndex(new THREE.BufferAttribute(I, 1)); q.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1.2, 0), 2.6); return q; }; H.gL = thin(g, L1); H.dL = thin(d, L2); const bs = new THREE.Sphere(new THREE.Vector3(0, 1.2, 0), 2.6); g.boundingSphere = d.boundingSphere = sh.boundingSphere = bs; return H;
+  const sh = new THREE.InstancedBufferGeometry(); for (const k in g.attributes) sh.setAttribute(k, g.attributes[k]); sh.setIndex(g.index); H.g = g; H.d = d; H.sh = sh; const thin = (a, I) => { const q = new THREE.BufferGeometry(); for (const k in a.attributes) q.setAttribute(k, a.attributes[k]); q.setIndex(new THREE.BufferAttribute(I, 1)); q.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1.2, 0), 2.6); return q; }; H.gL = thin(g, L1); H.dL = thin(d, L2); const bs = new THREE.Sphere(new THREE.Vector3(0, 1.2, 0), 2.6); g.boundingSphere = d.boundingSphere = sh.boundingSphere = bs; ALL.push(H); return H;
 }
 /* ---------- cloth, fur and vinyl ---------- */
 const WRAP = THREE.ShaderChunk.lights_physical_pars_fragment.replace('float dotNL = saturate( dot( geometryNormal, directLight.direction ) );', 'float dotNL = saturate( (dot( geometryNormal, directLight.direction )+wrapK)/(1.+wrapK) );').replace('reflectedLight.directSpecular += irradiance * BRDF_GGX','reflectedLight.directSpecular += saturate(dot(geometryNormal,directLight.direction))*directLight.color * BRDF_GGX');
@@ -71,13 +73,13 @@ export class Toy {
     const inv = H.piv.map(p => new THREE.Matrix4().makeTranslation(-p[0], -p[1], -p[2])); this.sk = new THREE.Skeleton(bones, inv);
     const mk = (g, m) => { const x = new THREE.SkinnedMesh(g, m); x.bind(this.sk, new THREE.Matrix4()); x.frustumCulled = false; x.receiveShadow = true; this.sway.add(x); return x; };
     const lo = !o.fineMesh; this.base = mk(lo ? H.gL : H.g, skinMat(H, this.U, false)); this.base.castShadow = true; this.hard = mk(lo ? H.dL : H.d, hardMat(this.U)); this.hard.castShadow = true;
-    this.fuzzy = H.fur > .001; if (this.fuzzy) { const sg = new THREE.InstancedBufferGeometry(); for (const k in H.sh.attributes) sg.setAttribute(k, H.sh.attributes[k]); sg.setIndex(lo ? H.gL.index : H.sh.index); sg.boundingSphere = H.sh.boundingSphere; this.shells = mk(sg, skinMat(H, this.U, true)); this.setShells(o.shells || Q.shells); }
+    this.fuzzy = H.fur > .001; if (this.fuzzy) { const sg = new THREE.InstancedBufferGeometry(); for (const k in H.sh.attributes) sg.setAttribute(k, H.sh.attributes[k]); sg.setIndex(lo ? H.gL.index : H.sh.index); sg.boundingSphere = H.sh.boundingSphere; this.shells = mk(sg, skinMat(H, this.U, true)); this.setShells(o.shells ?? Q.shells); }
     this.hand = new THREE.Group(); this.handL = new THREE.Group(); const hp = (n, h, i) => { const p = pv(n), a = H.hands[i]; h.position.set(a[0] - p[0], a[1] - p[1], a[2] - p[2]); by[n].add(h); h.scale.setScalar(1 / UNIT); }; hp('armR', this.hand, 0); hp('armL', this.handL, 1); this.hatN = new THREE.Group(); by.hat.add(this.hatN);
     this.armR0 = new THREE.Vector3(...H.hands[0]).sub(new THREE.Vector3(...pv('armR'))).normalize(); this.armL0 = new THREE.Vector3(...H.hands[1]).sub(new THREE.Vector3(...pv('armL'))).normalize();
     this.yaw = o.yaw || 0; this.sq = 0; this.face(['normal', 'smile']); this.fruit = H.kind === 'squishy' || !!o.fruit;
   }
   setPal(p) { this.U.c1.value.set(p[0]); this.U.c2.value.set(p[1]); }
-  setShells(n) { if (!this.shells) return; const k = this.H.kind === 'felt' || this.H.fur < .03 ? Math.min(n, 6) : this.H.curl > 1 ? n + 4 : n; this.shells.geometry.instanceCount = k; this.shells.visible = k > 0; this.U.uSh.value = Math.max(1, k); }
+  setShells(n) { if (!this.shells) return; const k = !n ? 0 : this.H.kind === 'felt' || this.H.fur < .03 ? Math.min(n, 6) : this.H.curl > 1 ? n + 4 : n; this.shells.geometry.instanceCount = k; this.shells.visible = k > 0; this.U.uSh.value = Math.max(1, k); }
   face([e, m], q = 0) {
     const b = this.b, E = EYES[e] || EYES.normal, X = !!E.x, S = !!E.sp, fr = this.fruit, on = (n, v) => b[n].scale.setScalar(v ? 1 : 1e-5);
     on('xEyes', X); on('spiral', S); const es = X || S ? 1e-5 : (E.s || 1); let lid = X || S ? -1 : E.lid, tilt = E.tilt || 0;
@@ -112,7 +114,7 @@ export class Toy {
     b.hat.rotation.set(0, 0, A.hat ? A.hat.x * .35 : 0);
     this.arms(p, dt, sw, G, o); let ex = o.expr || (p.expr ? p.expr() : ['normal', 'smile']); if (this.fruit && q > .5 && (ex[1] === 'smile' || ex[1] === 'open' || ex[1] === 'tongue')) ex = [ex[0] === 'normal' ? 'normal' : ex[0], 'gritted']; const key = ex[0] + ex[1] + (q * 12 | 0); if (key !== this.fk) { this.fk = key; this.face(ex, q); }
     if (this.fruit) { const wb = 1 - q; for (const [n, s] of [['eyeL', 1], ['eyeR', -1]]) { const B = b[n], h = B.userData.home; B.position.set(h.x + (Math.sin(t * 3.1 + (p.id || 0) + s) * .05 + clamp(-spd * .0002, -.05, .05)) * wb, h.y + (Math.cos(t * 2.4 + s) * .045 - .02) * wb, h.z); } }
-    const f = p.flash > 0 ? clamp(p.flash / .12, 0, 1) : 0, ang = p.st && (p.st.hangry || p.st.berserk) ? 1 : 0, fz = p.st && p.st.frozen; this.U.uTint.value.setRGB(1, fz ? 1 : ang && !f ? .12 : 1, fz ? 1.1 : ang && !f ? .06 : 1); this.U.uTintK.value = f ? f * .62 : fz ? .42 : ang ? .16 + .07 * Math.sin(t * 9) : 0; this.U.uWet.value = p.st && p.st.sticky ? .6 : 0;
+    const f = p.flash > 0 ? clamp(p.flash / .12, 0, 1) : 0, ang = p.st && (p.st.hangry || p.st.berserk) ? 1 : 0, fz = p.st && p.st.frozen; this.U.uTint.value.setRGB(1, fz ? 1 : ang && !f ? .12 : 1, fz ? 1.1 : ang && !f ? .06 : 1); this.U.uTintK.value = f ? f * .62 * Q.flash : fz ? .42 : ang ? .16 + .07 * Math.sin(t * 9) : 0; this.U.uWet.value = p.st && p.st.sticky ? .6 : 0;
     this.U.uComb.value.set(clamp(-(p.vx || 0) * .0012, -.6, .6) * Math.cos(this.yaw), -.75, .12 + clamp(-spd * .0016, -.9, 0)); this.root.visible = true;
   }
   mean(p) { return p.flash > 0 || p.atk || p.sp || p.stun > .2 || p.grabbedBy || p.thrownT > 0 || (p.st && (p.st.cranky || p.st.hangry || p.st.berserk)) || (p.lobbyExpr && p.lobbyExpr[0] === 'angry') || (p.hp < p.maxHp * .3 && !p.dead); }
