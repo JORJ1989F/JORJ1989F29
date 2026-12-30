@@ -1,7 +1,7 @@
 /* Plays without internet once an arena has been opened. Produced by Jack Orville Rose Jr.
    The program itself is always asked for fresh, so an update shows at once. Models, sounds and pictures come from the
    store, which is emptied when STORE gets a new number (tools/stuffing-showdown-beta/check/release.sh does that). */
-const STORE = 'ssbeta-2-kit5';
+const STORE = 'ssbeta-2-kit7';
 const FRESH = /(\/|\.html|\.m?js|\.json|\.css|\.webmanifest)$/;
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('ssbeta-') && x !== STORE).map(x => caches.delete(x)))).then(() => self.clients.claim())));
